@@ -105,11 +105,11 @@
  ],
  "live_patch": null,
  "total_bytes": 30776707,
- "checked_at": "2026-11-29T15:31:31+09:00",
+ "checked_at": "2026-11-29T15:32:08+09:00",
  "intl_live": {
-  "bytes": 18611,
-  "sha256": "f1244663889ee2c0c25bfa5638809aaae54bd584e2c8e154fcf33dd05c2dc556",
-  "checked_at": "2026-11-29T15:31:31+09:00",
+  "bytes": 18663,
+  "sha256": "9a3e055cb7571eae66aa644e5d457727a5c24cd8aeaaad74b9ba37c45dc920f4",
+  "checked_at": "2026-11-29T15:32:08+09:00",
   "state": "live"
  }
 }
