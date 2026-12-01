@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET, email.utils, datetime, hashlib, re, os, html as html_mod
+import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET, email.utils, datetime, hashlib, re, os, time, html as html_mod
 
 repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ex_path = os.path.join(repo, 'data/extra.json')
@@ -25,11 +25,40 @@ def merge_items(new_list, old_list, limit=60):
         merged.append(item)
     return merged[:limit]
 
+# ---------------------------------------------------------------- HTTP (브라우저 헤더)
+# v22.7 — 뉴스 원천(네이버·구글뉴스)이 맨 UA 만 달린 요청을 403 으로 막는 경우가 있어
+# 실제 브라우저와 같은 헤더를 붙이고, 일시 실패는 한 번 더 시도한다.
+UA_MOBILE = ('Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 '
+             '(KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36')
+UA_DESK = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+           '(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36')
+
+
+def http_get(url, ua=UA_DESK, referer=None, accept='text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', tries=2, timeout=15):
+    hdr = {
+        'User-Agent': ua,
+        'Accept': accept,
+        'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'Upgrade-Insecure-Requests': '1',
+    }
+    if referer:
+        hdr['Referer'] = referer
+    err = None
+    for _ in range(max(1, tries)):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout) as r:
+                return r.read()
+        except Exception as e:
+            err = e
+            time.sleep(0.8)
+    raise err
+
+
 def fetch_gnews(q):
     url = 'https://news.google.com/rss/search?q=' + urllib.parse.quote(q) + '&hl=ko&gl=KR&ceid=KR:ko'
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(req, timeout=15) as r:
-        xml_data = r.read()
+    xml_data = http_get(url, UA_DESK, accept='application/rss+xml,application/xml;q=0.9,*/*;q=0.8')
     root = ET.fromstring(xml_data)
     out = []
     for item in root.findall('./channel/item')[:40]:
@@ -58,7 +87,7 @@ def fetch_gnews(q):
             'time': dt.strftime('%H:%M'),
             'ts': int(dt.strftime('%Y%m%d%H%M')),
             'summary': '',
-            'q': q.replace(' when:1d', '')
+            'q': re.sub(r'\s*when:\S+', '', q)
         })
     return out
 
@@ -130,53 +159,201 @@ def fetch_kbo():
         })
     return out
 
-def fetch_naver():
-    out, seen_href = [], set()
-    for q in ['KBO 프로야구', '프로야구 FA 외국인']:
+# ---------------------------------------------------------------- 네이버 뉴스
+# v22.7 — ① 모바일 검색이 403 이면 데스크톱 검색으로 우회한다.
+#          ② '몇 분 전' 표기를 앞 항목 링크 이후~이 기사 링크 사이에서 읽어, 시각을 못 읽은 기사가
+#             '지금'으로 올라가지 않게 한다(예전에는 못 읽으면 지금으로 채워 최신처럼 보였다).
+#          ③ 그래도 모르면 기사 페이지의 입력 시각(2026.12.01. 오전 10:04)을 확인하고,
+#             끝내 확인되지 않으면 시각을 지어내지 않고 넣지 않는다.
+NA_QUERIES = ['KBO 프로야구', '프로야구 FA 외국인']
+NA_ART_TIME_MAX = 45
+_art_cache, _art_calls = {}, [0]
+ART_HREF = r'https?://m\.sports\.naver\.com/[a-z]+/article/[^"\s]+'
+
+
+def _ts(dt):
+    return {'date': dt.strftime('%Y-%m-%d'), 'time': dt.strftime('%H:%M'), 'ts': int(dt.strftime('%Y%m%d%H%M'))}
+
+
+def _plain(s):
+    return re.sub(r'\s+', ' ', html_mod.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
+
+
+def _rel_dt(text):
+    last = None
+    for m in re.finditer(r'(\d+)\s*(분|시간|일)\s*전|(어제|그제)', text):
+        last = m
+    if not last:
+        return None
+    if last.group(3):
+        return now - datetime.timedelta(days=1 if last.group(3) == '어제' else 2)
+    unit = {'분': 'minutes', '시간': 'hours', '일': 'days'}[last.group(2)]
+    return now - datetime.timedelta(**{unit: int(last.group(1))})
+
+
+def _abs_dt(text):
+    ms = list(re.finditer(r'(20\d{2})\.(\d{1,2})\.(\d{1,2})\.', text))
+    if not ms:
+        return None
+    m = ms[-1]
+    hh, mm = 9, 0
+    t = re.search(r'(오전|오후)\s*(\d{1,2}):(\d{2})', text[m.end():m.end() + 24])
+    if t:
+        hh, mm = int(t.group(2)), int(t.group(3))
+        if t.group(1) == '오후' and hh < 12:
+            hh += 12
+        if t.group(1) == '오전' and hh == 12:
+            hh = 0
+    try:
+        return datetime.datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), hh, mm, tzinfo=kst)
+    except ValueError:
+        return None
+
+
+def _article_dt(href):
+    if href in _art_cache:
+        return _art_cache[href]
+    dt = None
+    if _art_calls[0] < NA_ART_TIME_MAX:
+        _art_calls[0] += 1
+        try:
+            page = http_get(href, UA_MOBILE, referer='https://m.search.naver.com/', tries=1, timeout=10).decode('utf-8', 'ignore')
+            m = re.search(r'<em[^>]*class="[^"]*\bdate\b[^"]*"[^>]*>([^<]{4,40})<', page)
+            if m:
+                dt = _abs_dt(_plain(m.group(1)))
+            if not dt:
+                m = re.search(r'"datePublished"\s*:\s*"([^"]{10,40})"', page)
+                if m:
+                    try:
+                        dt = datetime.datetime.fromisoformat(m.group(1).replace('Z', '+00:00')).astimezone(kst)
+                    except Exception:
+                        dt = None
+        except Exception as e:
+            print('naver article time err:', href, e)
+    _art_cache[href] = dt
+    return dt
+
+
+def _naver_list_mobile():
+    out, seen = [], set()
+    for q in NA_QUERIES:
         url = 'https://m.search.naver.com/search.naver?where=m_news&query=' + urllib.parse.quote(q) + '&sort=1'
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36'})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            page = r.read().decode('utf-8', 'ignore')
-        for m in re.finditer(r'<a[^>]+href="(https?://m\.sports\.naver\.com/kbaseball/article/[^"]+)"[^>]*>(.*?)</a>', page, re.S):
+        page = http_get(url, UA_MOBILE, referer='https://m.search.naver.com/').decode('utf-8', 'ignore')
+        prev = 0
+        for m in re.finditer(r'<a[^>]+href="(' + ART_HREF + r')"[^>]*>(.*?)</a>', page, re.S):
             href = html_mod.unescape(m.group(1)).split('?')[0]
-            if href in seen_href:
+            if href in seen:
+                prev = m.start()
                 continue
-            title = re.sub(r'\s+', ' ', html_mod.unescape(re.sub(r'<[^>]+>', '', m.group(2)))).strip()
+            title = _plain(m.group(2)).replace('새 창 열림', '').strip()
             if len(title) < 10 or '네이버뉴스' in title:
+                prev = m.start()
                 continue
-            seen_href.add(href)
-            ctx = re.sub(r'<[^>]+>', ' ', page[max(0, m.start() - 600):min(len(page), m.start() + 300)])
-            dt = now
-            tm = re.search(r'(\d+)\s*분\s*전', ctx)
-            th = re.search(r'(\d+)\s*시간\s*전', ctx)
-            td = re.search(r'(20\d{2})\.(\d{2})\.(\d{2})\.', ctx)
-            if tm:
-                dt = now - datetime.timedelta(minutes=int(tm.group(1)))
-            elif th:
-                dt = now - datetime.timedelta(hours=int(th.group(1)))
-            elif td:
-                dt = datetime.datetime(int(td.group(1)), int(td.group(2)), int(td.group(3)), 9, 0, tzinfo=kst)
-            out.append({
-                'title': title,
-                'link': href,
-                'route': 'naver',
-                'src': '네이버 스포츠',
-                'date': dt.strftime('%Y-%m-%d'),
-                'time': dt.strftime('%H:%M'),
-                'ts': int(dt.strftime('%Y%m%d%H%M')),
-                'summary': ''
-            })
+            seen.add(href)
+            ctx = _plain(page[max(prev, m.start() - 6000):m.start()])
+            prev = m.start()
+            dt = _rel_dt(ctx) or _abs_dt(ctx) or _article_dt(href)
+            if not dt:
+                print('naver skip (시각 미확인):', title[:30])
+                continue
+            it = {'title': title, 'link': href, 'route': 'naver', 'src': '네이버 스포츠', 'summary': ''}
+            it.update(_ts(dt))
+            out.append(it)
     return out
 
+
+def _naver_list_desktop():
+    out, seen = [], set()
+    for q in NA_QUERIES:
+        url = 'https://search.naver.com/search.naver?where=news&query=' + urllib.parse.quote(q) + '&sort=1'
+        page = http_get(url, UA_DESK, referer='https://search.naver.com/').decode('utf-8', 'ignore')
+        for block in page.split('data-sds-comp="Profile"')[1:]:
+            block = block[:14000]
+            art = re.search(r'href="(' + ART_HREF + r')"', block)
+            title, href = '', ''
+            for a in re.finditer(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', block, re.S):
+                t = _plain(a.group(2)).replace('새 창 열림', '').strip()
+                if len(t) < 10 or '네이버뉴스' in t or 'Keep' in t:
+                    continue
+                title, href = t, html_mod.unescape(a.group(1))
+                break
+            if not title or not art:
+                continue
+            href = html_mod.unescape(art.group(1)).split('?')[0]
+            if href in seen:
+                continue
+            seen.add(href)
+            press = ''
+            for pa in re.finditer(r'href="https://media\.naver\.com/press/\d+"[^>]*>(.*?)</a>', block, re.S):
+                nm = _plain(pa.group(1)).replace('새 창 열림', '').strip()
+                if len(nm) > len(press):
+                    press = nm
+            text = _plain(block)
+            dt = _rel_dt(text) or _abs_dt(text) or _article_dt(href)
+            if not dt:
+                print('naver skip (시각 미확인):', title[:30])
+                continue
+            it = {'title': title, 'link': href, 'route': 'naver', 'src': press or '네이버 스포츠', 'summary': ''}
+            it.update(_ts(dt))
+            out.append(it)
+    return out
+
+
+def fetch_naver():
+    out = []
+    for fn in (_naver_list_mobile, _naver_list_desktop):
+        try:
+            out = fn()
+        except Exception as e:
+            print('naver', fn.__name__, 'err:', e)
+            out = []
+        if out:
+            print('naver route:', fn.__name__, len(out), '건')
+            return out
+        print('naver', fn.__name__, '결과 0 → 다음 경로')
+    return out
+
+
+def refine_naver_times(items):
+    """목록 파싱이 시각을 못 읽어 '수집 시각'으로 채워졌던 기사 묶음(같은 분에 3건 이상)은
+       기사 페이지의 입력 시각으로 다시 맞춘다. 확인되는 기사만 바로잡고 나머지는 그대로 둔다."""
+    groups = {}
+    for it in items:
+        groups.setdefault((it.get('date'), it.get('time')), []).append(it)
+    fixed = 0
+    for key, grp in groups.items():
+        if len(grp) < 3:
+            continue
+        for it in grp:
+            if _art_calls[0] >= NA_ART_TIME_MAX:
+                return fixed
+            dt = _article_dt(it.get('link', ''))
+            if not dt:
+                continue
+            it.update(_ts(dt))
+            fixed += 1
+    if fixed:
+        items.sort(key=lambda x: x.get('ts', 0), reverse=True)
+    return fixed
+
 new_kbo_gnews, new_awb, new_yna, new_kbo_off, new_naver = [], [], [], [], []
-try:
-    new_kbo_gnews = fetch_gnews('KBO when:1d') + fetch_gnews('프로야구 when:1d') + fetch_gnews('KBO FA 트레이드 when:1d')
-except Exception as e:
-    print('gnews err:', e)
-try:
-    new_awb = fetch_gnews('아시아 윈터 베이스볼 when:1d') + fetch_gnews('KBO 연합팀 when:1d')
-except Exception as e:
-    print('intl err:', e)
+
+
+def gnews_many(queries, label):
+    """질의 하나가 실패해도 나머지는 산다. 최근 1~3시간 질의를 함께 돌려 방금 뜬 기사를 빠짐없이 받는다."""
+    got = []
+    for q in queries:
+        try:
+            got += fetch_gnews(q)
+        except Exception as e:
+            print(f'{label} err ({q}):', e)
+    return got
+
+
+# v22.7 — 최신 3시간 질의를 함께 돌려 방금 뜬 기사가 하루짜리 목록에 묻히지 않게 한다.
+new_kbo_gnews = gnews_many(['KBO when:3h', '프로야구 when:3h', 'FA 야구 when:3h',
+                            'KBO when:1d', '프로야구 when:1d', 'KBO FA 트레이드 when:1d'], 'gnews')
+new_awb = gnews_many(['아시아 윈터 베이스볼 when:1d', 'KBO 연합팀 when:1d'], 'intl')
 try:
     new_yna = fetch_yna()
 except Exception as e:
@@ -195,6 +372,9 @@ ns['intl'] = merge_items(new_awb, ns.get('intl'), 60)
 ns['yna'] = merge_items(new_yna, ns.get('yna'), 40)
 ns['kbo'] = merge_items(new_kbo_off, ns.get('kbo'), 40)
 ns['naver'] = merge_items(new_naver, ns.get('naver'), 60)
+naver_fixed = refine_naver_times(ns['naver'])
+if naver_fixed:
+    print('naver 시각 보정:', naver_fixed, '건')
 
 ns['built'] = now.strftime('%Y-%m-%d %H:%M:%S')
 ex['V164_NEWS_SNAPSHOT'] = ns
