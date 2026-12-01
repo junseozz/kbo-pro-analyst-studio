@@ -1,0 +1,29 @@
+name: KBO Auto Sync
+
+# 야구 앱 데이터 자동 갱신 — KBO 공식 공시·등록 확인 + 뉴스 수집 + manifest 점검.
+# 실제 동작은 tools/ci_sync.sh 하나에 모아 두었으므로, 앞으로 바뀌는 건 그 파일만 고치면 된다.
+# GitHub 공용 러너는 스케줄이 몰리면 조용히 건너뛰므로(*/10 은 실측 하루 3~4회만 실행)
+# 정각+5분·+35분 두 줄로 30분 간격을 만든다. 한 번 밀려도 30분 뒤 다음 차례가 온다.
+on:
+  schedule:
+    - cron: '5 * * * *'
+    - cron: '35 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: kbo-auto-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash tools/ci_sync.sh

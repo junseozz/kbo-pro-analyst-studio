@@ -9,12 +9,13 @@ cd "$(dirname "$0")/.."
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 STAMP="$(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M') KST"
+PY="$(command -v python3 || command -v python)"
 
 # 1회 동기화: 뉴스 수집(+ sync_kbo_server 로 KBO 공식 등록·공지 확인) → manifest 정합.
 sync_once() {
-  python tools/update_news.py || echo "::warning::update_news.py 실패 — 기존 데이터 유지"
-  python tools/verify_manifest.py --fix
-  python tools/verify_manifest.py   # 남은 불일치가 있으면 여기서 0이 아닌 종료코드가 된다
+  "$PY" tools/update_news.py || echo "::warning::update_news.py 실패 — 기존 데이터 유지"
+  "$PY" tools/verify_manifest.py --fix
+  "$PY" tools/verify_manifest.py   # 남은 불일치가 있으면 여기서 0이 아닌 종료코드가 된다
 }
 
 status=0
