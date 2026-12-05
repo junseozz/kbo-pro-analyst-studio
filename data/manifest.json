@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "app_version": "v22.1",
- "updated_at": "2026-12-05T22:00:44+09:00",
+ "updated_at": "2026-12-05T22:15:26+09:00",
  "data_through": "2026-12-01",
  "note": "앱(v21.1 이상)이 맨 먼저 이 파일을 읽어 sha256 이 바뀐 청크만 내려받는다. 청크 본문은 KBO_DATA 전 영역 + 앱 내장 전역 데이터셋 전체이며, 앱은 제자리(in-place)로 덮어쓴다. 각 청크는 <id>.json(정본) 과 같은 내용의 <id>.js(JSONP, file:// 대비) 두 형태로 올라간다.",
  "chunks": [
@@ -22,9 +22,9 @@
    "id": "extra",
    "path": "data/extra.json",
    "js": "data/extra.js",
-   "sha256": "e0d8841c5f511deb8928abb171530afb67c93c1beca2a40baea34966de44a7e4",
+   "sha256": "d758598fb0b29673dd48d875552746f9118fdd2bba1c40aecf53be3a4af30b3e",
    "bytes": 4462493,
-   "updated_at": "2026-12-05T22:00:44+09:00",
+   "updated_at": "2026-12-05T22:15:26+09:00",
    "globals": [
     "V193_ENTRY_DATA",
     "V164_NEWS_SNAPSHOT",
@@ -105,7 +105,7 @@
  ],
  "live_patch": null,
  "total_bytes": 30779943,
- "checked_at": "2026-12-05T22:00:44+09:00",
+ "checked_at": "2026-12-05T22:15:26+09:00",
  "intl_live": {
   "bytes": 804,
   "sha256": "c87678998c3ae6e787524fa619dc54d8b7035172ea6e5cf6739aaf69622b8279",
