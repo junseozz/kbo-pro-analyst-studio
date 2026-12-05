@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
  "app_version": "v22.1",
- "updated_at": "2026-12-05T23:45:26+09:00",
+ "updated_at": "2026-12-06T00:00:44+09:00",
  "data_through": "2026-12-01",
  "note": "앱(v21.1 이상)이 맨 먼저 이 파일을 읽어 sha256 이 바뀐 청크만 내려받는다. 청크 본문은 KBO_DATA 전 영역 + 앱 내장 전역 데이터셋 전체이며, 앱은 제자리(in-place)로 덮어쓴다. 각 청크는 <id>.json(정본) 과 같은 내용의 <id>.js(JSONP, file:// 대비) 두 형태로 올라간다.",
  "chunks": [
@@ -22,9 +22,9 @@
    "id": "extra",
    "path": "data/extra.json",
    "js": "data/extra.js",
-   "sha256": "b2cf460717ef6a9299ff8b659526a4228c61b116810f9c880408296acf8acb6c",
-   "bytes": 4461413,
-   "updated_at": "2026-12-05T23:45:26+09:00",
+   "sha256": "4b05ec1a9daba5ea24f7319b8ba70dee9aafcafe16eb01e1e960da6cf6d29fdc",
+   "bytes": 4461433,
+   "updated_at": "2026-12-06T00:00:44+09:00",
    "globals": [
     "V193_ENTRY_DATA",
     "V164_NEWS_SNAPSHOT",
@@ -32,7 +32,7 @@
     "V177_PRACTICE_RESULT"
    ],
    "about": "등·말소 엔트리·뉴스 스냅샷·국제대회·연습경기 결과",
-   "js_bytes": 4461457
+   "js_bytes": 4461477
   },
   {
    "id": "zone_pitch",
@@ -104,8 +104,8 @@
   }
  ],
  "live_patch": null,
- "total_bytes": 30778863,
- "checked_at": "2026-12-05T23:45:26+09:00",
+ "total_bytes": 30778883,
+ "checked_at": "2026-12-06T00:00:44+09:00",
  "intl_live": {
   "bytes": 804,
   "sha256": "c87678998c3ae6e787524fa619dc54d8b7035172ea6e5cf6739aaf69622b8279",
