@@ -59,6 +59,48 @@ def dump_compact(path, obj):
     return txt
 
 
+def wrap_jsonp(text):
+    return 'window.V211_RECEIVE&&window.V211_RECEIVE(' + text + ');'
+
+
+def update_manifest(stamp, ids=('extra',)):
+    """정리한 청크의 manifest sha256·bytes 를 같은 실행에서 맞춘다.
+
+    앱은 manifest 의 sha 가 IndexedDB 저장본과 같으면 '변동 없음'으로 보고 받지 않는다.
+    (ci_sync.sh 는 verify_manifest.py --fix 를 뒤이어 돌리지만, 도구 하나만 돌려도
+     저장소가 어긋나지 않도록 여기서도 같은 값을 적어 둔다.)
+    """
+    mp = os.path.join(DATA, 'manifest.json')
+    if not os.path.exists(mp):
+        return False
+    man = json.load(open(mp, encoding='utf-8'))
+    chunks = man.get('chunks') or []
+    by_id = {c.get('id'): c for c in chunks if isinstance(c, dict)}
+    changed = False
+    for cid in ids:
+        jp = os.path.join(DATA, cid + '.json')
+        ch = by_id.get(cid)
+        if ch is None or not os.path.exists(jp):
+            continue
+        body = open(jp, 'rb').read()
+        sha = hashlib.sha256(body).hexdigest()
+        if ch.get('sha256') != sha or int(ch.get('bytes') or 0) != len(body):
+            ch['sha256'] = sha
+            ch['bytes'] = len(body)
+            ch['updated_at'] = stamp
+            changed = True
+    if not changed:
+        return False
+    if chunks:
+        man['total_bytes'] = sum(int(c.get('bytes') or 0) for c in chunks if isinstance(c, dict))
+    with open(mp, 'w', encoding='utf-8') as f:
+        json.dump(man, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    with open(os.path.join(DATA, 'manifest.js'), 'w', encoding='utf-8') as f:
+        f.write(wrap_jsonp(json.dumps(man, ensure_ascii=False, separators=(',', ':'))))
+    return True
+
+
 def clean_extra(today, stamp, dry):
     path = os.path.join(DATA, 'extra.json')
     extra = json.load(open(path, encoding='utf-8'))
@@ -79,6 +121,7 @@ def clean_extra(today, stamp, dry):
     txt = dump_compact(path, extra)
     open(os.path.join(DATA, 'extra.js'), 'w', encoding='utf-8').write(
         'window.V211_RECEIVE&&window.V211_RECEIVE(' + txt + ');\n')
+    update_manifest(stamp, ('extra',))
     return 'extra.json: 선수·경기 기록 정리 완료'
 
 
