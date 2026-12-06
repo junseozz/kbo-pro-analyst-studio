@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""국제대회 기록 유효기간 정리 — 종료일 +7일까지 유지, 종료일 +8일 00:00(KST)부터 자동 삭제.
+"""국제대회 기록 유효기간 정리 — 종료일 +7일이 되는 날(KST) 바로 자동 삭제.
 
-· 기준: data/extra.json 의 V158_INTL_DATA.meta.period 끝 날짜(없으면 meta.end_date)
+· 기준: data/extra.json 의 V158_INTL_DATA.meta.end_date(없으면 meta.period 끝 날짜)
+  KBO 연합팀 마지막 경기일 2026-11-29 → 12-06(종료일 +7일)에 정리한다.
 · 삭제 대상: players · batters · pitchers · coaches · others · games · standings · teams
   그리고 data/intl_live.json 의 경기 기록(games)
 · meta 는 남기고 expired / expired_notice / expired_cleaned_at 만 적는다.
-· 지금(2026-12-02)처럼 대회 기간 중이면 아무것도 건드리지 않는다.
+· 지금처럼 대회 기간 중(종료일 +7일 전)이면 아무것도 건드리지 않는다.
 
 사용:
     python3 tools/intl_expire.py                 # 실행 (지난 날짜면 정리)
-    python3 tools/intl_expire.py --date 2026-12-14   # 그 날짜 기준으로 판정(검증용)
+    python3 tools/intl_expire.py --date 2026-12-06   # 그 날짜 기준으로 판정(검증용)
     python3 tools/intl_expire.py --dry-run       # 판정만
 """
 import datetime
@@ -107,7 +108,7 @@ def clean_extra(today, stamp, dry):
     d = extra.get('V158_INTL_DATA') or {}
     meta = d.get('meta') or {}
     end = parse_end(meta)
-    if end is None or today < end + datetime.timedelta(days=8) or not has_records(d):
+    if end is None or today < end + datetime.timedelta(days=7) or not has_records(d):
         return None
     if dry:
         return 'extra.json: %d개 키 정리 대상' % sum(1 for k in KEYS if d.get(k))
@@ -133,7 +134,9 @@ def clean_intl_live(today, stamp, dry):
     meta = live.get('meta') or {}
     end = parse_end((json.load(open(os.path.join(DATA, 'extra.json'), encoding='utf-8'))
                      .get('V158_INTL_DATA') or {}).get('meta'))
-    if end is None or today < end + datetime.timedelta(days=8) or not live.get('games'):
+    if end is None or today < end + datetime.timedelta(days=7):
+        return None
+    if not live.get('games') and meta.get('expired'):
         return None
     if dry:
         return 'intl_live.json: 경기 %d건 정리 대상' % len(live.get('games') or [])

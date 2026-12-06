@@ -22,9 +22,9 @@
    "id": "extra",
    "path": "data/extra.json",
    "js": "data/extra.js",
-   "sha256": "fd102f2f617f9b7fe0925ea2ad159404d89c590c8f803bd06cd34156570e83ff",
-   "bytes": 4462340,
-   "updated_at": "2026-12-06T11:15:38+09:00",
+   "sha256": "db6b14cee3396c264f31379ba5e44f72effabf7c1290d2364f1936698b01ec30",
+   "bytes": 665792,
+   "updated_at": "2026-12-06T11:19:33+09:00",
    "globals": [
     "V193_ENTRY_DATA",
     "V164_NEWS_SNAPSHOT",
@@ -104,12 +104,12 @@
   }
  ],
  "live_patch": null,
- "total_bytes": 30781086,
+ "total_bytes": 26984538,
  "checked_at": "2026-12-06T11:15:38+09:00",
  "intl_live": {
-  "bytes": 804,
-  "sha256": "c87678998c3ae6e787524fa619dc54d8b7035172ea6e5cf6739aaf69622b8279",
-  "checked_at": "2026-12-01T10:34:03+09:00",
-  "state": "none"
+  "bytes": 979,
+  "sha256": "cc8aa65eafc2a266f7efb216ab00a5a2383ae381482f8804b691466a883ce0ea",
+  "checked_at": "2026-12-06T11:19:33+09:00",
+  "state": "expired"
  }
 }
