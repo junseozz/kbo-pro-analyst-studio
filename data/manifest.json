@@ -106,9 +106,9 @@
    "id": "pitch_scatter",
    "path": "data/pitch_scatter.json",
    "js": "data/pitch_scatter.js",
-   "sha256": "18a3f88c02f6106d28f0d135b984bfb01e6d5a3d15f69759a1200621c67c3f1f",
-   "bytes": 495698,
-   "updated_at": "2026-12-07T21:35:50+09:00",
+   "sha256": "d33c9ff0dd8ea40a12b530bd5b4e419c9deb583d26796a05061ff7b680d035f1",
+   "bytes": 526562,
+   "updated_at": "2026-12-07T21:45:33+09:00",
    "globals": [
     "V231_PITCH_SCATTER"
    ],
@@ -116,7 +116,7 @@
   }
  ],
  "live_patch": null,
- "total_bytes": 27482096,
+ "total_bytes": 27512960,
  "checked_at": "2026-12-07T21:30:43+09:00",
  "intl_live": {
   "bytes": 979,
