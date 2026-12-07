@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "app_version": "v22.1",
+ "app_version": "v22.13",
  "updated_at": "2026-12-07T12:00:44+09:00",
  "data_through": "2026-12-01",
  "note": "앱(v21.1 이상)이 맨 먼저 이 파일을 읽어 sha256 이 바뀐 청크만 내려받는다. 청크 본문은 KBO_DATA 전 영역 + 앱 내장 전역 데이터셋 전체이며, 앱은 제자리(in-place)로 덮어쓴다. 각 청크는 <id>.json(정본) 과 같은 내용의 <id>.js(JSONP, file:// 대비) 두 형태로 올라간다.",
@@ -101,10 +101,22 @@
    ],
    "about": "퓨처스 박스스코어 전 경기",
    "js_bytes": 4540433
+  },
+  {
+   "id": "pitch_scatter",
+   "path": "data/pitch_scatter.json",
+   "js": "data/pitch_scatter.js",
+   "sha256": "56279008ec503d12870de6439e4ca44cb9ab27d66e665f45bfb73189aed2b334",
+   "bytes": 137896,
+   "updated_at": "2026-12-07T12:04:07+09:00",
+   "globals": [
+    "V231_PITCH_SCATTER"
+   ],
+   "about": "STATIZ 2026 투수별 구종 투구 위치 산점도 (선수 pid별 좌표·구종·투구수)"
   }
  ],
  "live_patch": null,
- "total_bytes": 26984544,
+ "total_bytes": 27122440,
  "checked_at": "2026-12-07T12:00:44+09:00",
  "intl_live": {
   "bytes": 979,

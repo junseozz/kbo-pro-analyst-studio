@@ -14,7 +14,7 @@ import json, hashlib, os, sys, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
 KST = datetime.timezone(datetime.timedelta(hours=9))
-IDS = ['core', 'extra', 'zone_pitch', 'season', 'kbo1_games', 'futures_games']
+IDS = ['core', 'extra', 'zone_pitch', 'season', 'kbo1_games', 'futures_games', 'pitch_scatter']
 
 
 def wrap_jsonp(text):
