@@ -14,6 +14,7 @@ PY="$(command -v python3 || command -v python)"
 # 1회 동기화: 뉴스 수집(+ sync_kbo_server 로 KBO 공식 등록·공지 확인) → manifest 정합.
 sync_once() {
   "$PY" tools/update_news.py || echo "::warning::update_news.py 실패 — 기존 데이터 유지"
+  "$PY" tools/sync_kbo_server.py || echo "::warning::sync_kbo_server.py 실패 — 기존 데이터 유지"
   "$PY" tools/intl_expire.py || echo "::warning::intl_expire.py 실패 — 기존 데이터 유지"
   "$PY" tools/verify_manifest.py --fix
   "$PY" tools/verify_manifest.py   # 남은 불일치가 있으면 여기서 0이 아닌 종료코드가 된다
