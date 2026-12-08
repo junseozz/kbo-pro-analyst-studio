@@ -1,6 +1,6 @@
 {
  "schema_version": 2,
- "app_version": "v22.15",
+ "app_version": "v22.17",
  "updated_at": "2026-12-09T02:00:44+09:00",
  "data_through": "2026-12-01",
  "note": "앱(v21.1 이상)이 맨 먼저 이 파일을 읽어 sha256 이 바뀐 청크만 내려받는다. 청크 본문은 KBO_DATA 전 영역 + 앱 내장 전역 데이터셋 전체이며, 앱은 제자리(in-place)로 덮어쓴다. 각 청크는 <id>.json(정본) 과 같은 내용의 <id>.js(JSONP, file:// 대비) 두 형태로 올라간다.",
@@ -113,10 +113,22 @@
     "V231_PITCH_SCATTER"
    ],
    "about": "STATIZ 2026 투수별 구종 투구 위치 산점도 (선수 pid별 좌표·구종·투구수)"
+  },
+  {
+   "id": "hit_spray",
+   "path": "data/hit_spray.json",
+   "js": "data/hit_spray.js",
+   "sha256": "d4ee00be8dc20a34eec14100e12368b518b98022eb5a13ef6ac7bec55e5d2490",
+   "bytes": 465852,
+   "updated_at": "2026-12-09T02:09:22+09:00",
+   "globals": [
+    "V2217_HIT_SPRAY"
+   ],
+   "about": "STATIZ 2026 Hits Spray Chart — 1군 타자 299명(수집 88·무안타 35·대기 176) 안타 좌표"
   }
  ],
  "live_patch": null,
- "total_bytes": 27689889,
+ "total_bytes": 28155741,
  "checked_at": "2026-12-09T02:00:44+09:00",
  "intl_live": {
   "bytes": 979,
