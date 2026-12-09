@@ -9,9 +9,9 @@
    "id": "core",
    "path": "data/core.json",
    "js": "data/core.js",
-   "sha256": "d87b799a6558099d1bc15c395cc5a43bda2358eabf8c87d7771e35cab3a6a732",
-   "bytes": 4009310,
-   "updated_at": "2026-12-09T14:01:04+09:00",
+   "sha256": "975ce57132606f1c37ddde260d68f367e97af56a16cd62ebba720c422636b0ac",
+   "bytes": 4009304,
+   "updated_at": "2026-12-09T21:40:41+09:00",
    "globals": [
     "KBO_DATA"
    ],
@@ -128,7 +128,7 @@
   }
  ],
  "live_patch": null,
- "total_bytes": 28157281,
+ "total_bytes": 28157275,
  "checked_at": "2026-12-09T21:30:35+09:00",
  "intl_live": {
   "bytes": 979,

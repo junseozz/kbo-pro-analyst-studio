@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET, email.utils, datetime, hashlib, re, os, time, html as html_mod
 
+from notice_util import add_notices as _add_notices
+
 repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ex_path = os.path.join(repo, 'data/extra.json')
 ex_js_path = os.path.join(repo, 'data/extra.js')
@@ -338,6 +340,118 @@ def refine_naver_times(items):
 
 new_kbo_gnews, new_awb, new_yna, new_kbo_off, new_naver = [], [], [], [], []
 
+# ---------------------------------------------------------------- 자동속보 (확정성 높은 이동 기사 → 알림판)
+# 원칙: 추측 기사(관심·유력·검토·전망·후보)는 버리고, 구단·선수·이동 사실이 제목에 드러난 기사만 넣는다.
+#       계약 금액·세부 조건은 옮기지 않고 보도 제목과 출처만 적는다.
+KBO_TEAMS = ('한화', 'KIA', '삼성', 'LG', '두산', 'SSG', '롯데', 'NC', 'KT', '키움', '상무', '고양', '울산')
+MOVE_RULES = [
+    (('트레이드',), '트레이드'),
+    (('이적', '새 둥지', '유니폼을 갈아입', '보상선수'), '이적'),
+    (('방출', '웨이버', '임의해지', '퇴단', '결별', '계약 해지', '계약해지'), '방출'),
+    (('은퇴',), '은퇴'),
+    (('군보류', '상무 입대'), '군보류'),
+    (('재계약', '재영입', '다년계약', '잔류', 'FA 계약', '계약 체결', '계약했다', '계약'), '재계약'),
+    (('영입', '입단'), '영입'),
+]
+SPECULATIVE = ('관심', '유력', '검토', '전망', '후보', '가능성', '물망', '노린', '타진', '논의', '협상',
+               '의혹', '만약', '어떻게', '분석', '예상', '쟁탈', '경쟁', '논란', '비난', '아쉬', '고민',
+               '주목', '누릴까', '할까', '될까', '?', '설(說)', '미정', '은퇴식',
+               # 이동 자체가 아니라 반응·회고 기사
+               '후폭풍', '심경', '소감', '인터뷰', '고백', '“', '"')
+OFF_SPORT = ('배구', '축구', '농구', '골프', '배드민턴', '핸드볼', '스노보드', '야구단 운영')
+OVERSEAS = re.compile(r'(NPB|MLB|메이저리그|소프트뱅크|지바 롯데|요미우리|한신|오릭스|세이부)')
+STRONG_MARK = re.compile(r'(억|만\s?달러|만달러|발표|공식|확정|합의|체결|총액|연봉)')
+
+
+def _roster_teams():
+    """core.json 선수 이름 → 소속팀 (1군 우선). 알림판 team 표기에 쓴다."""
+    out = {}
+    try:
+        core = json.load(open(os.path.join(repo, 'data/core.json'), encoding='utf-8'))
+    except Exception:
+        return out
+    for sec in ('futures_hitters', 'futures_pitchers', 'kbo1_pitchers', 'kbo1_hitters'):
+        for p in core.get(sec) or []:
+            n = str(p.get('name') or '').strip()
+            if len(n) < 2:
+                continue
+            out[n] = str(p.get('team') or '')
+    return out
+
+
+def _find_player(title, roster):
+    hits = [n for n in roster if n in title]
+    if not hits:   # '시라카와 게이쇼' 처럼 성만 적힌 기사
+        for n in roster:
+            parts = n.split()
+            if len(parts) >= 2 and len(parts[0]) >= 2 and parts[0] in title:
+                hits.append(n)
+    hits.sort(key=len, reverse=True)
+    return hits[0] if hits else ''
+
+
+def _pick_team(title, player_team):
+    named = [t for t in KBO_TEAMS if t in title]
+    if player_team and player_team in named:
+        return player_team
+    if len(named) == 1:
+        return named[0]
+    return player_team or (named[0] if named else 'KBO')
+
+
+def build_speed_notices(items, roster, budget=4, days=3):
+    out, seen = [], set()
+    for it in sorted(items, key=lambda x: x.get('ts', 0), reverse=True):
+        title = re.sub(r'\s+', ' ', str(it.get('title') or '')).strip()
+        if len(title) < 8:
+            continue
+        try:
+            dt = datetime.datetime.strptime(str(it.get('date') or ''), '%Y-%m-%d').replace(tzinfo=kst)
+        except Exception:
+            continue
+        if (now - dt).days > days:
+            continue
+        if any(k in title for k in SPECULATIVE):
+            continue
+        if any(k in title for k in OFF_SPORT) and not re.search(r'(KBO|프로야구|야구)', title):
+            continue
+        if not any(t in title for t in KBO_TEAMS) and not re.search(r'(KBO|프로야구|야구)', title):
+            continue
+        ttype = ''
+        for kws, t in MOVE_RULES:
+            if any(k in title for k in kws):
+                ttype = t
+                break
+        if not ttype:
+            continue
+        if OVERSEAS.search(title) and ttype in ('영입', '이적'):
+            ttype = '이적'      # 해외 구단 입단·이적은 국내 영입과 구분
+        # 연합뉴스·KBO 공식이 아니면 확정 표지(금액·기간·발표·공식)까지 있어야 올린다
+        if it.get('route') not in ('yna', 'kbo') and not STRONG_MARK.search(title):
+            continue
+        pname = _find_player(title, roster)
+        if not pname or pname in seen:
+            continue
+        seen.add(pname)
+        team = _pick_team(title, roster.get(pname, ''))
+        src = str(it.get('src') or '언론')
+        stamp = ' '.join(x for x in (src, str(it.get('date') or ''), str(it.get('time') or '')) if x)
+        out.append({
+            'date': it.get('date'),
+            'team': team,
+            'type': ttype,
+            'player': pname,
+            'detail': f'{title} · {stamp} 자동 감지(보도 제목 기준)',
+            'src': src,
+            'tag': '자동속보',
+            'title': '[자동속보] ' + title,
+            'url': str(it.get('link') or ''),
+            'sig': f'kbo-news|{pname}|{it.get("date")}',
+        })
+        if len(out) >= budget:
+            break
+    return out
+
 
 def gnews_many(queries, label):
     """질의 하나가 실패해도 나머지는 산다. 최근 1~3시간 질의를 함께 돌려 방금 뜬 기사를 빠짐없이 받는다."""
@@ -351,8 +465,11 @@ def gnews_many(queries, label):
 
 
 # v22.7 — 최신 3시간 질의를 함께 돌려 방금 뜬 기사가 하루짜리 목록에 묻히지 않게 한다.
+# v22.20 — 선수 이동(공시·계약·이적) 소식이 FA 질의에 묻히지 않도록 이동 전용 질의를 더한다.
+#           '상무 입대'·'군보류'는 소속팀(상무) 판별 근거로도 쓴다.
 new_kbo_gnews = gnews_many(['KBO when:3h', '프로야구 when:3h', 'FA 야구 when:3h',
-                            'KBO when:1d', '프로야구 when:1d', 'KBO FA 트레이드 when:1d'], 'gnews')
+                            'KBO when:1d', '프로야구 when:1d', 'KBO FA 트레이드 when:1d',
+                            '프로야구 영입 when:1d', '상무 입대 when:3d'], 'gnews')
 new_awb = gnews_many(['아시아 윈터 베이스볼 when:1d', 'KBO 연합팀 when:1d'], 'intl')
 try:
     new_yna = fetch_yna()
@@ -421,6 +538,16 @@ with open(os.path.join(repo, 'data/manifest.js'), 'w', encoding='utf-8') as f:
             + json.dumps(mf, ensure_ascii=False, separators=(',', ':')) + ');')
 
 lp = json.load(open(lp_path, encoding='utf-8'))
+# 확정성 높은 이동 보도 → live_patch.notices(앱 이동 알림판). 한도가 소진돼 AI가 못 돌아도 여기서 올라간다.
+try:
+    _pool = []
+    for _k in ('yna', 'kbo', 'naver', 'gnews'):
+        _pool += ns.get(_k) or []
+    _speed = build_speed_notices(_pool, _roster_teams())
+    if _speed:
+        print('자동속보 notices:', _add_notices(lp, _speed), [(x['date'], x['player'], x['type']) for x in _speed])
+except Exception as e:
+    print('자동속보 warn:', e)
 lp['checked_at'] = now_iso
 lp['updated_at'] = now_iso
 with open(lp_path, 'w', encoding='utf-8') as f:
