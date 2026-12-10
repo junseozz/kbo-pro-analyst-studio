@@ -9,9 +9,9 @@
    "id": "core",
    "path": "data/core.json",
    "js": "data/core.js",
-   "sha256": "02e85024e44329b0db8eff94b3efc775feb88716c68a808342b661f77fe63139",
-   "bytes": 4009580,
-   "updated_at": "2026-12-10T09:10:06+09:00",
+   "sha256": "543a94e31cb31584d00a0cb86c9aed37bad806d1694cbedf2b6f080c151f794e",
+   "bytes": 6907922,
+   "updated_at": "2026-12-10T11:11:10+09:00",
    "globals": [
     "KBO_DATA"
    ],
@@ -22,9 +22,9 @@
    "id": "extra",
    "path": "data/extra.json",
    "js": "data/extra.js",
-   "sha256": "9b220040a4c2e4a018d77a89c30f746b3d7f49d09d71bf6dae5bc2573c5b5a0e",
-   "bytes": 665475,
-   "updated_at": "2026-12-10T11:00:44+09:00",
+   "sha256": "462b347b34ad00219925cf65b565e7c9e64f392afc7b471e6706887162a111a7",
+   "bytes": 1870977,
+   "updated_at": "2026-12-10T11:11:10+09:00",
    "globals": [
     "V193_ENTRY_DATA",
     "V164_NEWS_SNAPSHOT",
@@ -128,7 +128,7 @@
   }
  ],
  "live_patch": null,
- "total_bytes": 28156670,
+ "total_bytes": 32260514,
  "checked_at": "2026-12-10T11:00:44+09:00",
  "intl_live": {
   "bytes": 979,
