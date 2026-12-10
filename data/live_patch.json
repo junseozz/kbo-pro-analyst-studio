@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "app_version": "v21.0",
- "updated_at": "2026-12-11T04:01:11+09:00",
+ "updated_at": "2026-12-11T04:09:12+09:00",
  "data_through": "2026-12-01",
  "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
  "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -1507,6 +1507,18 @@
   },
   {
    "date": "2026-12-10",
+   "team": "SSG",
+   "type": "영입",
+   "player": "구자욱",
+   "detail": "출국 앞둔 최정도 달려왔다…웃음 가득했던 SSG 구자욱 입단식 · 연합뉴스 2026-12-10 14:42 자동 감지(보도 제목 기준)",
+   "src": "연합뉴스",
+   "tag": "자동속보",
+   "title": "[자동속보] 출국 앞둔 최정도 달려왔다…웃음 가득했던 SSG 구자욱 입단식",
+   "url": "https://www.yna.co.kr/view/AKR20261210127300007",
+   "sig": "kbo-news|구자욱|2026-12-10"
+  },
+  {
+   "date": "2026-12-10",
    "team": "KBO",
    "type": "군보류",
    "player": "정찬화 (군보류)",
@@ -1521,30 +1533,6 @@
    "tag": "KBO공시",
    "title": "2026년 KBO 제5차 이사회 결과",
    "detail": "KBO 공식 보도자료·공지사항 자동 확인"
-  },
-  {
-   "date": "2026-12-10",
-   "team": "삼성",
-   "type": "이적",
-   "player": "구자욱",
-   "detail": "역대급 FA로 삼성 왔던 박진만 감독, 그래도 구자욱 308억 이적은 충격 ... · OSEN 2026-12-10 09:17 자동 감지(보도 제목 기준)",
-   "src": "OSEN",
-   "tag": "자동속보",
-   "title": "[자동속보] 역대급 FA로 삼성 왔던 박진만 감독, 그래도 구자욱 308억 이적은 충격 ...",
-   "url": "https://m.sports.naver.com/kbaseball/article/109/0005651677",
-   "sig": "kbo-news|구자욱|2026-12-10"
-  },
-  {
-   "date": "2026-12-10",
-   "team": "KIA",
-   "type": "재계약",
-   "player": "김도영",
-   "detail": "'김도영 함박웃음 짓는다'…KIA, '출루왕 3번' 홍창기와 4년 100억원 FA 계약 · 스포츠한국 2026-12-10 11:07 자동 감지(보도 제목 기준)",
-   "src": "스포츠한국",
-   "tag": "자동속보",
-   "title": "[자동속보] '김도영 함박웃음 짓는다'…KIA, '출루왕 3번' 홍창기와 4년 100억원 FA 계약",
-   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE4xTUdUWS1hMHNCR3BaVS02cnFqZWpKbXdtYWJoSjJWaFV4U1NVZFJJMi12eElZalVWMkxSM2ZwNWxQUXIzM2hXUDJIbG54UERCN3p0Q2cwR0l3eGZWbDZ3ZDg2dVhoWFl4TmRPZzRCXzfSAXRBVV95cUxOSzhGcEhlaFplQVlNbHJ0V3BUQk8xV0VEbDlBMTQ5MXl3Uy03Z2F5d0ZFMHBFbmRSdjdhMXpHQXU1VkJfdEtVb0diV0h4YmR0QnB3c1R1TTBlaklwamVRQ2FMT2NzanJ6V2ZDREtfM2pfVGxlbg?oc=5",
-   "sig": "kbo-news|김도영|2026-12-10"
   },
   {
    "date": "2026-12-10",
@@ -2400,7 +2388,7 @@
    "text": "한화(류지현 감독) 2027 코칭스태프 12월 9일 공식 발표: 1군 강인권 수석·김광삼 투수·정우람 불펜·김강 타격·김정혁 타격보조·추승우 1루/외야·진종길 3루/주루·김우석 수비·이재원 배터리코치(은퇴 후 선임). 퓨처스 이대진 감독·김정민 수석/배터리·윤규진 투수·고동진 타격·장진용 불펜(신규). 잔류군 김성갑 총괄·장종훈 타격(신규)·곽정철 투수·정진식 배터리·안영명 퍼포먼스(신규)."
   }
  ],
- "checked_at": "2026-12-11T04:01:11+09:00",
+ "checked_at": "2026-12-11T04:09:12+09:00",
  "KBO1": {
   "62864": {
    "team": "LG",
