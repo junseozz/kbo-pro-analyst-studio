@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "app_version": "v21.0",
- "updated_at": "2026-12-10T09:39:00+09:00",
+ "updated_at": "2026-12-10T09:45:48+09:00",
  "data_through": "2026-12-01",
  "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
  "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -1480,6 +1480,18 @@
  ],
  "notices": [
   {
+   "date": "2026-12-10",
+   "team": "삼성",
+   "type": "이적",
+   "player": "구자욱",
+   "detail": "'작년 연봉 20억이었는데→보상금 택해도 15억' 구자욱 잃은 삼성, '보상선수도 열악' 고심에 빠졌다 · 스타뉴스 2026-12-10 09:41 자동 감지(보도 제목 기준)",
+   "src": "스타뉴스",
+   "tag": "자동속보",
+   "title": "[자동속보] '작년 연봉 20억이었는데→보상금 택해도 15억' 구자욱 잃은 삼성, '보상선수도 열악' 고심에 빠졌다",
+   "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1VVERVQlk4QXgwNFN0Z0ktdnVOTzNTbG9RRHcyQktnQnBmZ3M3YmppZDN0STRwTFhDcnVUcm8yV3d3Rjlpei1nM0xuMnA0LVplUGxLOUZiaUtvWk51NE9ISTNXdjJqRGd2Wmw3ODhhcVpSY3B2Q2c?oc=5",
+   "sig": "kbo-news|구자욱|2026-12-10"
+  },
+  {
    "date": "2026-12-09",
    "type": "은퇴",
    "team": "LG",
@@ -2310,7 +2322,7 @@
    "text": "한화(류지현 감독) 2027 코칭스태프 12월 9일 공식 발표: 1군 강인권 수석·김광삼 투수·정우람 불펜·김강 타격·김정혁 타격보조·추승우 1루/외야·진종길 3루/주루·김우석 수비·이재원 배터리코치(은퇴 후 선임). 퓨처스 이대진 감독·김정민 수석/배터리·윤규진 투수·고동진 타격·장진용 불펜(신규). 잔류군 김성갑 총괄·장종훈 타격(신규)·곽정철 투수·정진식 배터리·안영명 퍼포먼스(신규)."
   }
  ],
- "checked_at": "2026-12-10T09:39:00+09:00",
+ "checked_at": "2026-12-10T09:45:48+09:00",
  "KBO1": {
   "62864": {
    "team": "LG",
