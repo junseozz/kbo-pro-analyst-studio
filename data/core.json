@@ -290840,7 +290840,13 @@
       "apply": "신청",
       "approve": true,
       "announce": "2026-11-16",
-      "pid": "66108"
+      "pid": "66108",
+      "contract_term": "4년",
+      "contract_amount": "100억",
+      "signed_team": "KIA",
+      "move_type": "이적",
+      "contract_note": "계약금 40억 · 연봉 40억 · 인센티브 20억",
+      "contract_date": "2026-12-10"
     },
     {
       "team": "두산",
@@ -291416,7 +291422,13 @@
       "apply": "신청",
       "approve": true,
       "announce": "2026-11-16",
-      "pid": "66108"
+      "pid": "66108",
+      "contract_term": "4년",
+      "contract_amount": "100억",
+      "signed_team": "KIA",
+      "move_type": "이적",
+      "contract_note": "계약금 40억 · 연봉 40억 · 인센티브 20억",
+      "contract_date": "2026-12-10"
     },
     {
       "team": "두산",
