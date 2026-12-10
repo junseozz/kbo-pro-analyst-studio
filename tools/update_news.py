@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET, email.utils, datetime, hashlib, re, os, time, html as html_mod
 
-from notice_util import add_notices as _add_notices
+from notice_util import add_notices as _add_notices, player_tokens as _player_tokens
 
 repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ex_path = os.path.join(repo, 'data/extra.json')
@@ -399,8 +399,30 @@ def _pick_team(title, player_team):
     return player_team or (named[0] if named else 'KBO')
 
 
-def build_speed_notices(items, roster, budget=4, days=3):
+# v22.21 — 자동속보 중복 재등록 방지: 이미 알림판에 올라 있는 선수는 14일 동안 다시 올리지 않는다.
+# (전상현·홍창기·구자욱·김태군·노시환처럼 다른 기사로 같은 사람이 날짜만 바꿔 계속 올라오던 문제)
+def _covered_notices(notices, days=14):
+    """알림판 기존 항목(최근 days 일)의 선수 이름 토큰과 player·title 원문."""
+    toks, texts = set(), []
+    for n in notices or []:
+        if not isinstance(n, dict):
+            continue
+        d = str(n.get('date') or '')[:10]
+        try:
+            dt = datetime.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=kst)
+        except Exception:
+            continue
+        if (now - dt).days > days:
+            continue
+        toks |= _player_tokens(n.get('player'))
+        texts.append(re.sub(r'[\[\]()（）<>·,/]', ' ', str(n.get('player') or ''))
+                     + ' ' + re.sub(r'[\[\]()（）<>·,/]', ' ', str(n.get('title') or '')))
+    return toks, ' '.join(texts)
+
+
+def build_speed_notices(items, roster, budget=4, days=3, recent_notices=None):
     out, seen = [], set()
+    covered, covered_text = _covered_notices(recent_notices)
     for it in sorted(items, key=lambda x: x.get('ts', 0), reverse=True):
         title = re.sub(r'\s+', ' ', str(it.get('title') or '')).strip()
         if len(title) < 8:
@@ -429,8 +451,15 @@ def build_speed_notices(items, roster, budget=4, days=3):
         # 연합뉴스·KBO 공식이 아니면 확정 표지(금액·기간·발표·공식)까지 있어야 올린다
         if it.get('route') not in ('yna', 'kbo') and not STRONG_MARK.search(title):
             continue
+        # 제목에 선수가 여럿 나열되면 한 건의 이동 보도가 아니라 비교·회고 기사다(오탐 방지).
+        # 트레이드 기사만 두 선수를 함께 적는 것이 정상이라 예외로 둔다.
+        _hits = [n for n in roster if n in title]
+        if len(_hits) >= 2 and not re.search(r'(트레이드|↔|맞트레이드)', title):
+            continue
         pname = _find_player(title, roster)
         if not pname or pname in seen:
+            continue
+        if pname in covered or pname in covered_text:   # 이미 알림판에 있는 선수 — 중복 자동속보 금지
             continue
         seen.add(pname)
         team = _pick_team(title, roster.get(pname, ''))
@@ -543,7 +572,7 @@ try:
     _pool = []
     for _k in ('yna', 'kbo', 'naver', 'gnews'):
         _pool += ns.get(_k) or []
-    _speed = build_speed_notices(_pool, _roster_teams())
+    _speed = build_speed_notices(_pool, _roster_teams(), recent_notices=lp.get('notices'))
     if _speed:
         print('자동속보 notices:', _add_notices(lp, _speed), [(x['date'], x['player'], x['type']) for x in _speed])
 except Exception as e:

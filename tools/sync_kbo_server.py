@@ -310,6 +310,14 @@ def check_kbo_official_status():
             if not names:
                 continue
             head = '·'.join(names[:6]) + (f' 외 {len(names) - 6}명' if len(names) > 6 else '')
+            # 한 구단만 걸린 공시(1명 포함)면 team을 'KBO'가 아니라 그 구단으로 적는다.
+            _teams = list(dict.fromkeys(str(i['team']).strip() for i in items if str(i['team']).strip()))
+            row_team = _teams[0] if len(_teams) == 1 else 'KBO'
+            # player 에는 배지(type)와 겹치는 '(공시종류)'를 붙이지 않는다. 단수면 포지션까지.
+            if len(items) == 1:
+                row_player = f"{names[0]} ({items[0]['pos']})" if items[0].get('pos') else names[0]
+            else:
+                row_player = head
             who = ', '.join(f"{i['name']}({i['team']}{(' ' + i['pos']) if i['pos'] else ''})" for i in items)
             detail = f'KBO 선수 이동 현황 {dt_str} {kind} 공시 — {who}'
             if kind in ('군보류', '군보류 자유계약선수'):
@@ -317,9 +325,9 @@ def check_kbo_official_status():
                 detail += (' · 상무 입대 확인: ' + '·'.join(sm)) if sm else ' · 복무 구분은 KBO 공시에 없음'
             pending.append({
                 'date': dt_str,
-                'team': 'KBO',
+                'team': row_team,
                 'type': NOTICE_TYPE[kind],
-                'player': f'{head} ({kind})',
+                'player': row_player,
                 'detail': detail,
                 'src': 'KBO 선수 이동 현황',
                 'tag': 'KBO공시',

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "app_version": "v21.0",
- "updated_at": "2026-12-11T07:45:48+09:00",
+ "updated_at": "2026-12-11T07:59:00+09:00",
  "data_through": "2026-12-01",
  "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
  "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -1494,77 +1494,6 @@
  ],
  "notices": [
   {
-   "date": "2026-12-11",
-   "team": "KIA",
-   "type": "재계약",
-   "player": "김태군",
-   "detail": "전상현+김태군 잔류 ‘출루 머신’ 홍창기 영입...나흘 만에 181억 쏟아부은 KIA의 ‘호랑이 걸음’ · 일간스포츠 2026-12-11 06:03 자동 감지(보도 제목 기준)",
-   "src": "일간스포츠",
-   "tag": "자동속보",
-   "title": "[자동속보] 전상현+김태군 잔류 ‘출루 머신’ 홍창기 영입...나흘 만에 181억 쏟아부은 KIA의 ‘호랑이 걸음’",
-   "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBtcGxPRzVFY1l1S1B4Wlo5VC1RMTgyWUdQTG9lajl0aC0ySVU0SlgtTGlaVXN2a2pucG0yYzlJNS1JV29pQ2Y5ZmMwemZZU0N2cVBtOGh3SUktc1U?oc=5",
-   "sig": "kbo-news|김태군|2026-12-11"
-  },
-  {
-   "date": "2026-12-11",
-   "team": "KIA",
-   "type": "재계약",
-   "player": "홍창기",
-   "detail": "홍창기, KIA와 4년 100억 계약 · bnt뉴스 2026-12-11 05:56 자동 감지(보도 제목 기준)",
-   "src": "bnt뉴스",
-   "tag": "자동속보",
-   "title": "[자동속보] 홍창기, KIA와 4년 100억 계약",
-   "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9MaDV3N0MyYm1KNXg3azBuX2pzYy0wN0J0SWtiWlZTd2hVeVAxSF9tWnBpNzZGMXhSMThDczZBOTNRWHd4STlYVDFCM25yVXZnSEFYOTctVzVKMURkcU5oRl9rMHE?oc=5",
-   "sig": "kbo-news|홍창기|2026-12-11"
-  },
-  {
-   "date": "2026-12-11",
-   "team": "한화",
-   "type": "재계약",
-   "player": "노시환",
-   "detail": "'이럴 수가' 한화의 선견지명이었나, 구자욱 308억-홍창기 100억 보니 노시환 307억-강백호 100억 '탁월한 계약'이었네 · 조선일보 2026-12-11 05:12 자동 감지(보도 제목 기준)",
-   "src": "조선일보",
-   "tag": "자동속보",
-   "title": "[자동속보] '이럴 수가' 한화의 선견지명이었나, 구자욱 308억-홍창기 100억 보니 노시환 307억-강백호 100억 '탁월한 계약'이었네",
-   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPeXdVSVo1NnJkYXVtMHlhWTlnUDd5TmZrbERzYXBQRGdTeFRUM2ZpWHoxWjAwY2E5LVFvb0tsYTVmeWZzaHFrTnJ5ZVJTalVFMHhmUXh1cEZEejE4X2lZQzFWNWxIemUwZ2Y5OUl6Nkp2Y0lXNXVucks4d3Z0aWcyMy1Vaw?oc=5",
-   "sig": "kbo-news|노시환|2026-12-11"
-  },
-  {
-   "date": "2026-12-10",
-   "team": "SSG",
-   "type": "영입",
-   "player": "구자욱",
-   "detail": "출국 앞둔 최정도 달려왔다…웃음 가득했던 SSG 구자욱 입단식 · 연합뉴스 2026-12-10 14:42 자동 감지(보도 제목 기준)",
-   "src": "연합뉴스",
-   "tag": "자동속보",
-   "title": "[자동속보] 출국 앞둔 최정도 달려왔다…웃음 가득했던 SSG 구자욱 입단식",
-   "url": "https://www.yna.co.kr/view/AKR20261210127300007",
-   "sig": "kbo-news|구자욱|2026-12-10"
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "KBO공시",
-   "title": "2026 KBO 윈터미팅 종료",
-   "detail": "KBO 공식 보도자료·공지사항 자동 확인"
-  },
-  {
-   "date": "2026-12-10",
-   "team": "KBO",
-   "type": "군보류",
-   "player": "정찬화 (군보류)",
-   "detail": "KBO 선수 이동 현황 2026-12-10 군보류 공시 — 정찬화(KIA 투수) · 복무 구분은 KBO 공시에 없음",
-   "src": "KBO 선수 이동 현황",
-   "tag": "KBO공시",
-   "title": "[KBO공시·군보류] 정찬화",
-   "sig": "kbo-trade|2026-12-10|군보류"
-  },
-  {
-   "date": "2026-12-10",
-   "tag": "KBO공시",
-   "title": "2026년 KBO 제5차 이사회 결과",
-   "detail": "KBO 공식 보도자료·공지사항 자동 확인"
-  },
-  {
    "date": "2026-12-10",
    "team": "KIA",
    "type": "이적",
@@ -1575,6 +1504,29 @@
    "sig": "kbo-fa|홍창기|2026-12-10"
   },
   {
+   "date": "2026-12-10",
+   "team": "KIA",
+   "type": "군보류",
+   "player": "정찬화 (투수)",
+   "detail": "KBO 선수 이동 현황 2026-12-10 군보류 공시 — 정찬화(KIA 투수) · 복무 구분은 KBO 공시에 없음",
+   "src": "KBO 선수 이동 현황",
+   "tag": "KBO공시",
+   "title": "[KBO공시·군보류] 정찬화",
+   "sig": "kbo-trade|2026-12-10|군보류"
+  },
+  {
+   "date": "2026-12-04",
+   "tag": "KBO공시",
+   "title": "2026 KBO 윈터미팅 종료",
+   "detail": "KBO 공식 보도자료·공지사항 자동 확인"
+  },
+  {
+   "date": "2026-12-10",
+   "tag": "KBO공시",
+   "title": "2026년 KBO 제5차 이사회 결과",
+   "detail": "KBO 공식 보도자료·공지사항 자동 확인"
+  },
+  {
    "date": "2026-12-09",
    "type": "은퇴",
    "team": "LG",
@@ -1582,18 +1534,6 @@
    "title": "포수 김민수(전 LG), SNS로 현역 은퇴 발표 — 13년 프로 생활 마감",
    "detail": "2026-11-30 LG 보류선수 명단에서 제외된 포수 김민수(1991년생)가 2026-12-09 본인 SNS를 통해 13년간의 프로 선수 생활을 마감한다고 발표했습니다. 한화(1년)·삼성(11년)·LG(1년)에서 1군 통산 164경기 타율 0.195(49안타) 4홈런 27타점, 퓨처스 통산 342경기 타율 0.270(188안타) 6홈런 79타점을 기록했습니다.",
    "source": "선수 본인 SNS · 마이데일리 2026-12-10 보도"
-  },
-  {
-   "date": "2026-12-09",
-   "team": "KIA",
-   "type": "재계약",
-   "player": "전상현",
-   "detail": "드디어 터진 KIA 첫 계약은 전상현…4년 56억 비FA 다년계약, 구단 역대 최고액 · JTBC 2026-12-09 21:53 자동 감지(보도 제목 기준)",
-   "src": "JTBC",
-   "tag": "자동속보",
-   "title": "[자동속보] 드디어 터진 KIA 첫 계약은 전상현…4년 56억 비FA 다년계약, 구단 역대 최고액",
-   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE53YVNoYmVCQmJXcXVaRlJlLWIxZkJSbDkxTUhJQVBWS0diamdJbnZ1QWctSHNaS1hTWGxKa0wwWFhVbnBUdzdhcUtPRExKWHZYMWc?oc=5",
-   "sig": "kbo-news|전상현|2026-12-09"
   },
   {
    "date": "2026-12-09",
@@ -1613,7 +1553,7 @@
    "team": "KIA",
    "type": "재계약",
    "amount": "총액 20만 달러 (계약금 3만 · 연봉 12만 · 인센티브 5만)",
-   "player": "시라카와 게이쇼 (아시아쿼터 투수 · KIA 재계약)",
+   "player": "시라카와 게이쇼 (투수 · 아시아쿼터)",
    "detail": "KIA 타이거즈가 12월 8일 아시아쿼터 우완 투수 시라카와 게이쇼와 총액 20만 달러(계약금 3만 · 연봉 12만 · 인센티브 5만 달러)에 재계약을 공식 발표했다. 지난 5월 제리드 데일의 대체선수로 합류해 18경기 83⅓이닝 4승 5패 ERA 4.75, LG와의 준플레이오프 3차전 5이닝 1실점 승리투수(데일리 MVP)로 활약했다.",
    "dup": [
     "시라카와",
@@ -2399,7 +2339,7 @@
    "text": "한화(류지현 감독) 2027 코칭스태프 12월 9일 공식 발표: 1군 강인권 수석·김광삼 투수·정우람 불펜·김강 타격·김정혁 타격보조·추승우 1루/외야·진종길 3루/주루·김우석 수비·이재원 배터리코치(은퇴 후 선임). 퓨처스 이대진 감독·김정민 수석/배터리·윤규진 투수·고동진 타격·장진용 불펜(신규). 잔류군 김성갑 총괄·장종훈 타격(신규)·곽정철 투수·정진식 배터리·안영명 퍼포먼스(신규)."
   }
  ],
- "checked_at": "2026-12-11T07:45:48+09:00",
+ "checked_at": "2026-12-11T07:59:00+09:00",
  "KBO1": {
   "62864": {
    "team": "LG",
