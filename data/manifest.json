@@ -80,14 +80,14 @@
    "id": "kbo1_games",
    "path": "data/kbo1_games.json",
    "js": "data/kbo1_games.js",
-   "sha256": "7d385a7cea50ee97a124fb6a91fbc712e046fa6fb9cd82f42a0e324bddd220cf",
-   "bytes": 6545102,
-   "updated_at": "2026-11-21T10:26:41+09:00",
+   "sha256": "72095a85034d745cb30605457361b1018e50c51a8f40865c62bd7f55a03f7cd6",
+   "bytes": 6680047,
+   "updated_at": "2026-12-18T14:38:20+09:00",
    "globals": [
     "KBO_DATA.kbo1_games"
    ],
    "about": "1군 박스스코어 전 경기",
-   "js_bytes": 6545145
+   "js_bytes": 6680091
   },
   {
    "id": "futures_games",
@@ -128,7 +128,7 @@
   }
  ],
  "live_patch": null,
- "total_bytes": 28158481,
+ "total_bytes": 28293426,
  "checked_at": "2026-12-18T14:31:15+09:00",
  "intl_live": {
   "bytes": 979,
