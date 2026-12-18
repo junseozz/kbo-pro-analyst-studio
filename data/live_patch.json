@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "app_version": "v21.0",
- "updated_at": "2026-12-18T11:01:40+09:00",
+ "updated_at": "2026-12-18T11:15:59+09:00",
  "data_through": "2026-12-01",
  "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
  "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -1671,6 +1671,18 @@
  "notices": [
   {
    "date": "2026-12-18",
+   "team": "SSG",
+   "type": "영입",
+   "player": "구자욱",
+   "detail": "'308억 구자욱 영입→FA 철수' 잘 지키는 게 전력강화, SSG '부상 관리 전담부서'까지 꾸렸다 · 머니투데이 2026-12-18 11:01 자동 감지(보도 제목 기준)",
+   "src": "머니투데이",
+   "tag": "자동속보",
+   "title": "[자동속보] '308억 구자욱 영입→FA 철수' 잘 지키는 게 전력강화, SSG '부상 관리 전담부서'까지 꾸렸다",
+   "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE8yWE9DbVNvVXk2YVhCZjF6b3NUNnNxRTIyTXFWV210SERjdG41eXA1Vk9lS3BSa3h5Z0Zvc1p2N2tfUWdOSjg3ZURzSnU5WXhVQXltSUVITnJRQjBWeEpxUDl4cDNrVnpvZVHSAW9BVV95cUxObjNXdmluNkt5bVU2S3FJVTdna0RRdWs0N012eExPcFp3U05MVEhxelllcXFaTmJDdXRmaWh2UmFoTUVaLVlzbnRZZ2tLNWNubWo0SmlOSVl0eHFtMTRfU3A1czI1aDFFb2w3aWJqV1U?oc=5",
+   "sig": "kbo-news|구자욱|2026-12-18"
+  },
+  {
+   "date": "2026-12-18",
    "team": "NC",
    "type": "외국인영입",
    "player": "알렉산더",
@@ -2054,12 +2066,6 @@
    "date": "2026-12-03",
    "tag": "KBO공시",
    "title": "2026 신한 SOL KBO 골든글러브 12월 8일(화) 개최",
-   "detail": "KBO 공식 보도자료·공지사항 자동 확인"
-  },
-  {
-   "date": "2026-12-02",
-   "tag": "KBO공시",
-   "title": "2026 KBO 윈터미팅 개최",
    "detail": "KBO 공식 보도자료·공지사항 자동 확인"
   }
  ],
@@ -2740,7 +2746,7 @@
    "src": "SSG 랜더스 공식 발표 2026-12-18"
   }
  ],
- "checked_at": "2026-12-18T11:01:40+09:00",
+ "checked_at": "2026-12-18T11:15:59+09:00",
  "KBO1": {
   "62864": {
    "team": "LG",
