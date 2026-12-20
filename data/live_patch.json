@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "app_version": "v21.0",
- "updated_at": "2026-12-20T09:46:09+09:00",
+ "updated_at": "2026-12-20T10:01:06+09:00",
  "data_through": "2026-12-01",
  "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
  "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -1757,6 +1757,18 @@
  ],
  "notices": [
   {
+   "date": "2026-12-20",
+   "team": "KIA",
+   "type": "영입",
+   "player": "김호령",
+   "detail": "키움, 34세 김호령 영입전 가세…100억 투자 KIA와 FA 각축 · Dosya Haber 2026-12-20 07:06 자동 감지(보도 제목 기준)",
+   "src": "Dosya Haber",
+   "tag": "자동속보",
+   "title": "[자동속보] 키움, 34세 김호령 영입전 가세…100억 투자 KIA와 FA 각축",
+   "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1qeDNmZS1nM19JVDNvUzJQSW4ycG90a1lJdmd6UXNGSGxKS0thejNUek9DTmEtM2Y5cGZ6cEpIeHBXanJPTDVyeDI0TTFxdEZDQVZSdkh5Nm1xTlc2NWJDMk5VSjJRTXNwd3ROSXRHX0ZEZVk?oc=5",
+   "sig": "kbo-news|김호령|2026-12-20"
+  },
+  {
    "date": "2026-12-18",
    "type": "은퇴",
    "team": "두산",
@@ -2174,33 +2186,6 @@
    "date": "2026-12-11",
    "tag": "KBO공시",
    "title": "2027-2029 KBO 게임 라이선스 사업 대행 업체 선정 입찰 실시",
-   "detail": "KBO 공식 보도자료·공지사항 자동 확인"
-  },
-  {
-   "date": "2026-12-10",
-   "team": "KIA",
-   "type": "이적",
-   "player": "홍창기 (외야수)",
-   "title": "FA 외야수 홍창기, KIA 타이거즈와 4년 총액 100억원 이적 계약 체결",
-   "detail": "KIA 타이거즈가 12월 10일 오전 광주-기아 챔피언스 필드에서 FA 외야수 홍창기(33)와 계약기간 4년, 계약금 40억원, 연봉 40억원, 인센티브 20억원 등 총액 100억원에 계약을 체결했습니다. 통산 출루율 0.421을 자랑하는 홍창기는 LG 트윈스에서 KIA로 이적해 2027시즌부터 타이거즈 유니폼을 입습니다.",
-   "source": "KIA 타이거즈 공식 발표 (2026-12-10 11:06) · 머니투데이 등 언론 보도",
-   "sig": "kbo-fa|홍창기|2026-12-10"
-  },
-  {
-   "date": "2026-12-10",
-   "team": "KIA",
-   "type": "군보류",
-   "player": "정찬화 (투수)",
-   "detail": "KBO 선수 이동 현황 2026-12-10 군보류 공시 — 정찬화(KIA 투수) · 복무 구분은 KBO 공시에 없음",
-   "src": "KBO 선수 이동 현황",
-   "tag": "KBO공시",
-   "title": "[KBO공시·군보류] 정찬화",
-   "sig": "kbo-trade|2026-12-10|군보류"
-  },
-  {
-   "date": "2026-12-04",
-   "tag": "KBO공시",
-   "title": "2026 KBO 윈터미팅 종료",
    "detail": "KBO 공식 보도자료·공지사항 자동 확인"
   }
  ],
@@ -2934,7 +2919,7 @@
    "src": "SSG 랜더스 공식 발표 2026-12-18"
   }
  ],
- "checked_at": "2026-12-20T09:46:09+09:00",
+ "checked_at": "2026-12-20T10:01:06+09:00",
  "KBO1": {
   "62864": {
    "team": "LG",
