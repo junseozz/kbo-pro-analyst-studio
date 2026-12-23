@@ -9,9 +9,9 @@
    "id": "core",
    "path": "data/core.json",
    "js": "data/core.js",
-   "sha256": "e314af34fbb3e4089e814d4e879a5abf44453b86b265b91924fa88ace8bd23f6",
+   "sha256": "e81723a2a583a5ab9fa3e1de4a959ad7a3f2b7febfa2e0c31696e348939573b3",
    "bytes": 4018793,
-   "updated_at": "2026-12-23T10:57:40+09:00",
+   "updated_at": "2026-12-23T11:01:47+09:00",
    "globals": [
     "KBO_DATA"
    ],
