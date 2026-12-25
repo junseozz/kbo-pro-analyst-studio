@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "app_version": "v21.0",
-  "updated_at": "2026-12-25T22:28:52+09:00",
+  "updated_at": "2026-12-25T22:29:33+09:00",
   "data_through": "2026-12-22",
   "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
   "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -1966,6 +1966,166 @@
       "number": "-",
       "move_date": "2026-07-08",
       "move_note": "2026-07-08 키움 구단 공식 육성선수 등록 말소 발표 · 2026 시즌 중 방출 전수 점검 반영"
+    },
+    {
+      "pid": "76313",
+      "name": "황재균",
+      "league": "KBO1",
+      "team": "KT",
+      "status": "은퇴",
+      "number": "-",
+      "move_date": "2025-12-19",
+      "move_note": "2025-12-19 현역 은퇴 발표 · 2026 등번호 말소 전수 점검 반영"
+    },
+    {
+      "pid": "54363",
+      "name": "손현기",
+      "league": "FUTURES",
+      "team": "고양",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-09-29",
+      "move_note": "2026-09-29 현역 입대 (2028-03-28 전역 예정) · 키움 구단 공식 발표 · 전수 점검 반영"
+    },
+    {
+      "pid": "54305",
+      "name": "이재상",
+      "league": "FUTURES",
+      "team": "고양",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-09-28",
+      "move_note": "2026-09-28 현역 입대 (2028-03-27 전역 예정) · 키움 구단 공식 발표 · 전수 점검 반영"
+    },
+    {
+      "pid": "55216",
+      "name": "김성재",
+      "league": "FUTURES",
+      "team": "두산",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-06-09",
+      "move_note": "2026-06-09 현역 입대 · 전수 점검 반영"
+    },
+    {
+      "pid": "55224",
+      "name": "이선우",
+      "league": "FUTURES",
+      "team": "두산",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-06-09",
+      "move_note": "2026-06-09 현역 입대 · 전수 점검 반영"
+    },
+    {
+      "pid": "55214",
+      "name": "한다현",
+      "league": "FUTURES",
+      "team": "두산",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-06-09",
+      "move_note": "2026-06-09 현역 입대 · 전수 점검 반영"
+    },
+    {
+      "pid": "55002",
+      "name": "박준혁",
+      "league": "FUTURES",
+      "team": "KT",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-06-01",
+      "move_note": "2026-06 현역 입대 (2027-12 전역 예정) · 전수 점검 반영"
+    },
+    {
+      "pid": "55004",
+      "name": "박민석",
+      "league": "FUTURES",
+      "team": "KT",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-08-25",
+      "move_note": "2026-08-25 현역 입대 (육군 11기동사단 · 2028-02-24 전역 예정) · 전수 점검 반영"
+    },
+    {
+      "pid": "54011",
+      "name": "이승현",
+      "league": "FUTURES",
+      "team": "KT",
+      "status": "군보류",
+      "number": "-",
+      "move_date": "2026-12-25",
+      "move_note": "군복무 중 · KT 공식 군복무 명단 반영 · 전수 점검 반영"
+    },
+    {
+      "pid": "55006",
+      "name": "이용현",
+      "league": "FUTURES",
+      "team": "KT",
+      "status": "군보류",
+      "number": "-",
+      "move_date": "2026-12-25",
+      "move_note": "군복무 중 · KT 공식 군복무 명단 반영 · 전수 점검 반영"
+    },
+    {
+      "pid": "55118",
+      "name": "성준서",
+      "league": "FUTURES",
+      "team": "LG",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-06-15",
+      "move_note": "현역 복무 중 (2027-12-14 전역 예정) · 전수 점검 반영"
+    },
+    {
+      "pid": "55165",
+      "name": "이태훈",
+      "league": "FUTURES",
+      "team": "LG",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-07-07",
+      "move_note": "현역 복무 중 (2028-01-06 전역 예정) · 전수 점검 반영"
+    },
+    {
+      "pid": "56107",
+      "name": "주정환",
+      "league": "FUTURES",
+      "team": "LG",
+      "status": "군보류",
+      "number": "-",
+      "move_date": "2026-12-25",
+      "move_note": "군 입대 · 전수 점검 반영"
+    },
+    {
+      "pid": "55899",
+      "name": "장현진",
+      "league": "FUTURES",
+      "team": "SSG",
+      "status": "현역 입대(군보류)",
+      "number": "-",
+      "move_date": "2026-12-25",
+      "move_note": "2026 군 입대 · 전수 점검 반영"
+    },
+    {
+      "pid": "54911",
+      "name": "박인우",
+      "league": "FUTURES",
+      "team": "NC",
+      "status": "군보류",
+      "number": "-",
+      "move_date": "2026-12-25",
+      "move_note": "군복무 중 · 전수 점검 반영"
+    },
+    {
+      "pid": "55927",
+      "name": "조창연",
+      "league": "FUTURES",
+      "team": "NC",
+      "status": "군보류",
+      "number": "-",
+      "move_date": "2026-12-25",
+      "move_note": "군복무 중 · 전수 점검 반영"
     }
   ],
   "notices": [
@@ -3398,7 +3558,7 @@
       "src": "KT 위즈·울산 웨일즈 공식 발표 2026-12-21 · 스포츠조선 13:46"
     }
   ],
-  "checked_at": "2026-12-25T22:28:52+09:00",
+  "checked_at": "2026-12-25T22:29:33+09:00",
   "KBO1": {
     "62864": {
       "team": "LG",
