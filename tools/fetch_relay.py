@@ -190,6 +190,21 @@ def main():
         nid = naver_game_id(g)
         if nid:
             by_nid[nid] = g
+    # v22.53 — 포스트시즌·올스타전은 Naver gameId 접두가 4444/3333/5555/7777/9999 라
+    # naver_game_id() 추정(gid+연도)과 다르다. 실측 대조표(data/relay/game_ids_2026.json)로 보완.
+    try:
+        gmap = json.load(open(os.path.join(RELAY_DIR, 'game_ids_2026.json'), encoding='utf-8'))
+        for gm in gmap.get('games') or []:
+            nid = str(gm.get('gameId') or '')
+            if nid and nid not in by_nid:
+                by_nid[nid] = {
+                    'date_iso': str(gm.get('date') or '').replace('-', ''),
+                    'away': gm.get('away'), 'home': gm.get('home'),
+                    'as': gm.get('awayScore'), 'hs': gm.get('homeScore'),
+                    'series': gm.get('series'),
+                }
+    except Exception as e:
+        log('game_ids_2026 매핑 없음: ' + str(e))
     for nid in extra_ids:
         add_todo(nid, by_nid.get(nid, {}), exists_ok=True)
 
@@ -246,7 +261,7 @@ def main():
     try:
         out_games = {}
         for fn in sorted(os.listdir(RELAY_DIR)):
-            if not fn.endswith('.json') or fn == 'index.json':
+            if not fn.endswith('.json') or fn == 'index.json' or fn == 'game_ids_2026.json':
                 continue
             nid2 = fn[:-5]
             g2 = by_nid.get(nid2, {})
@@ -275,11 +290,23 @@ def main():
     except Exception as e:
         log('index 작성 실패: ' + str(e))
 
-    # 오래된 미러 정리
+    # 오래된 미러 정리 (watchlist 경기 = 보존 대상은 지우지 않는다)
     try:
+        protect = set()
+        wl_protect = args.watchlist if args.watchlist else os.path.join('tools', 'relay_watch.txt')
+        wl_protect = wl_protect if os.path.isabs(wl_protect) else os.path.join(ROOT, wl_protect)
+        try:
+            for ln in open(wl_protect, encoding='utf-8').read().splitlines():
+                s = ln.split('#')[0].strip()
+                if s:
+                    protect.add(s)
+        except Exception:
+            pass
         cutoff = datetime.now(KST) - timedelta(days=max(1, args.prune_days))
         for fn in os.listdir(RELAY_DIR):
-            if not fn.endswith('.json') or fn == 'index.json':
+            if not fn.endswith('.json') or fn == 'index.json' or fn == 'game_ids_2026.json':
+                continue
+            if fn[:-5] in protect:
                 continue
             p = os.path.join(RELAY_DIR, fn)
             if datetime.fromtimestamp(os.path.getmtime(p), KST) < cutoff:
