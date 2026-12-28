@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "app_version": "v21.0",
- "updated_at": "2026-12-29T08:15:56+09:00",
+ "updated_at": "2026-12-29T08:31:03+09:00",
  "data_through": "2026-12-22",
  "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
  "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -2485,6 +2485,18 @@
  ],
  "notices": [
   {
+   "date": "2026-12-29",
+   "team": "삼성",
+   "type": "재계약",
+   "player": "원태인",
+   "detail": "원태인 4년 195억 잔류…삼성, 2027 '선발왕국' 승부수 · 톱스타뉴스 2026-12-29 08:14 자동 감지(보도 제목 기준)",
+   "src": "톱스타뉴스",
+   "tag": "자동속보",
+   "title": "[자동속보] 원태인 4년 195억 잔류…삼성, 2027 '선발왕국' 승부수",
+   "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9SbnphY2ExVkN2MTIzcnBib1NLbU9RMWlSWFlLS0lJaS1OZWZXS0tNZDNTWUs5a0NwMDcta2VFRDc3WHFVWk5ZTHRPSmpTb2IxVE4yVWU0SS1yRW56dFMyNDdETWZfVFUyMFhpY1lteDBRdw?oc=5",
+   "sig": "kbo-news|원태인|2026-12-29"
+  },
+  {
    "date": "2026-12-28",
    "team": "NC",
    "type": "이적",
@@ -2972,19 +2984,6 @@
    "tag": "KBO공시",
    "title": "[KBO공시·군보류] 신민우",
    "sig": "kbo-trade|2026-12-15|군보류"
-  },
-  {
-   "date": "2026-12-14",
-   "team": "키움",
-   "type": "이적",
-   "amount": "2년 옵션 포함 총액 12억 원",
-   "player": "함덕주 (투수)",
-   "detail": "키움 히어로즈, 자유계약선수(FA 옵트아웃) 좌완 투수 함덕주(31)와 계약기간 2년·옵션 포함 총액 12억 원에 계약 공식 발표 2026-12-14 11:03 — 키움 구단으로서는 2022년 원종현·이형종 이후 4년 만의 외부 FA 영입. KBO 통산 480경기 39승 26패 59홀드 60세이브 ERA 3.81, 2026 시즌 LG에서 37경기 32이닝 2승 1패 1세이브 6홀드 ERA 6.19.",
-   "src": "키움 히어로즈 공식 발표 2026-12-14 · 스포츠조선·연합뉴스 11:03~11:06",
-   "dup": [
-    "함덕주"
-   ],
-   "sig": "kbo-news|함덕주|2026-12-14"
   }
  ],
  "games": [],
@@ -3965,7 +3964,7 @@
    "src": "KT 위즈·울산 웨일즈 공식 발표 2026-12-21 · 스포츠조선 13:46"
   }
  ],
- "checked_at": "2026-12-29T08:15:56+09:00",
+ "checked_at": "2026-12-29T08:31:03+09:00",
  "KBO1": {
   "62864": {
    "team": "LG",
