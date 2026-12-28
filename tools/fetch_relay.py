@@ -242,11 +242,44 @@ def main():
         log('저장 %s — %d이닝, %d bytes' % (nid, res['inn'], os.path.getsize(out)))
     log('완료: %d/%d건 저장' % (ok, len(todo)))
 
+    # v22.52 — data/relay/index.json: 앱이 '미러 보유 경기'를 즉시 판별하고 안내·이동에 쓴다
+    try:
+        out_games = {}
+        for fn in sorted(os.listdir(RELAY_DIR)):
+            if not fn.endswith('.json') or fn == 'index.json':
+                continue
+            nid2 = fn[:-5]
+            g2 = by_nid.get(nid2, {})
+            p2 = os.path.join(RELAY_DIR, fn)
+            inn2 = 0
+            saved2 = ''
+            try:
+                j2 = json.load(open(p2, encoding='utf-8'))
+                inn2 = int(j2.get('inn') or len(j2.get('innings') or {}))
+                saved2 = str(j2.get('savedAt') or '')
+            except Exception:
+                pass
+            d2 = str(g2.get('date_iso') or nid2[:8])
+            out_games[nid2] = {
+                'date': d2,
+                'dateLabel': (d2[4:6] + '.' + d2[6:8]) if len(d2) == 8 else d2,
+                'away': str(g2.get('away') or ''), 'home': str(g2.get('home') or ''),
+                'score': ('%s:%s' % (g2.get('as'), g2.get('hs'))) if g2.get('as') is not None and g2.get('hs') is not None else '',
+                'series': str(g2.get('series') or ''),
+                'inn': inn2, 'savedAt': saved2,
+            }
+        idx = {'schema': 1, 'generatedAt': datetime.now(KST).isoformat(timespec='seconds'), 'games': out_games}
+        with open(os.path.join(RELAY_DIR, 'index.json'), 'w', encoding='utf-8') as f:
+            json.dump(idx, f, ensure_ascii=False, separators=(',', ':'))
+        log('index.json — 미러 보유 경기 %d건' % len(out_games))
+    except Exception as e:
+        log('index 작성 실패: ' + str(e))
+
     # 오래된 미러 정리
     try:
         cutoff = datetime.now(KST) - timedelta(days=max(1, args.prune_days))
         for fn in os.listdir(RELAY_DIR):
-            if not fn.endswith('.json'):
+            if not fn.endswith('.json') or fn == 'index.json':
                 continue
             p = os.path.join(RELAY_DIR, fn)
             if datetime.fromtimestamp(os.path.getmtime(p), KST) < cutoff:
