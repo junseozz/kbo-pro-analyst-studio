@@ -17,7 +17,9 @@ sync_once() {
   "$PY" tools/sync_kbo_server.py || echo "::warning::sync_kbo_server.py 실패 — 기존 데이터 유지"
   "$PY" tools/intl_expire.py || echo "::warning::intl_expire.py 실패 — 기존 데이터 유지"
   # v22.47 — 네이버 문자중계 relay 미러(당일·전날 → data/relay). CORS 로 직접 조회가 막힐 때 앱이 읽는다.
-  "$PY" tools/fetch_relay.py || echo "::warning::fetch_relay.py 실패 — 기존 미러 유지"
+  # v22.52 — api-gw 연결 상태 점검을 로그에 남기고, 비시즌엔 watchlist·최근 종료 경기를 백필한다.
+  "$PY" tools/fetch_relay.py --probe || echo "::warning::relay probe 실패"
+  "$PY" tools/fetch_relay.py --watchlist tools/relay_watch.txt --recent 2 || echo "::warning::fetch_relay.py 실패 — 기존 미러 유지"
   "$PY" tools/verify_manifest.py --fix
   "$PY" tools/verify_manifest.py   # 남은 불일치가 있으면 여기서 0이 아닌 종료코드가 된다
 }

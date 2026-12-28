@@ -15,8 +15,17 @@
 사용
   python3 tools/fetch_relay.py                 # 오늘·어제(KST) 경기
   python3 tools/fetch_relay.py --date 20260405 # 특정 날짜(여러 번 지정 가능)
+  python3 tools/fetch_relay.py --game 20260405HHOB02026   # 경기 ID 직접 지정(반복 가능)
+  python3 tools/fetch_relay.py --watchlist tools/relay_watch.txt --recent 5
+  python3 tools/fetch_relay.py --probe         # API 연결 상태만 점검
   python3 tools/fetch_relay.py --prune-days 3
 실패해도 동기화 전체를 깨지 않는다(경고만 출력, exit 0).
+
+v22.52 — 오프시즌·과거 경기 백필:
+  · --game / --watchlist / --recent 로 지정한 경기는 이미 미러가 있으면 건너뛴다(--force 로 덮어쓰기).
+  · 비시즌(당일·전날 경기 0건)이어도 watchlist·recent 경기를 조금씩 채워, 앱의 GitHub 미러
+    폴백이 '최근·주요 경기'에서도 실제로 동작하도록 한다.
+  · --probe 는 api-gw 응답 시간·HTTP 상태·오류를 로그로 남긴다.
 """
 import argparse
 import json
@@ -63,6 +72,23 @@ def get_json(url):
         return json.loads(r.read().decode('utf-8'))
 
 
+def probe_api(game_id='20260405HHOB02026'):
+    """api-gw 연결 상태 점검 — 응답 시간·HTTP 상태·오류를 그대로 로그에 남긴다."""
+    url = RELAY_API.format(game_id=game_id, inning=1)
+    t0 = time.time()
+    try:
+        req = urllib.request.Request(url, headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            body = r.read()
+            log('probe OK status=%s time=%.2fs bytes=%d' % (r.status, time.time() - t0, len(body)))
+            return True
+    except urllib.error.HTTPError as e:
+        log('probe HTTP %s time=%.2fs (%s)' % (e.code, time.time() - t0, e.reason))
+    except Exception as e:
+        log('probe FAIL time=%.2fs %s: %s' % (time.time() - t0, type(e).__name__, e))
+    return False
+
+
 def fetch_game(game_id):
     """1이닝 응답의 inn 값으로 2..N 을 이어 받아 합친다."""
     first = get_json(RELAY_API.format(game_id=game_id, inning=1))
@@ -99,9 +125,18 @@ def load_games():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--date', action='append', default=[], help='YYYYMMDD (KST) — 미지정 시 오늘·어제')
+    ap.add_argument('--game', action='append', default=[], help='Naver gameId 직접 지정 (반복 가능)')
+    ap.add_argument('--watchlist', default='', help='gameId 한 줄씩 적은 파일')
+    ap.add_argument('--recent', type=int, default=0, help='최근 종료 경기 N개 (미러가 없는 경기만 백필)')
+    ap.add_argument('--probe', action='store_true', help='API 연결 상태만 점검하고 종료')
+    ap.add_argument('--force', action='store_true', help='이미 미러가 있어도 덮어쓴다')
     ap.add_argument('--prune-days', type=int, default=3)
     ap.add_argument('--include-all', action='store_true', help='상태와 무관하게 그 날 모든 경기 시도')
     args = ap.parse_args()
+
+    if args.probe:
+        probe_api(args.game[0] if args.game else '20260405HHOB02026')
+        return 0
 
     if args.date:
         dates = [str(x).replace('-', '') for x in args.date]
@@ -116,6 +151,14 @@ def main():
     os.makedirs(RELAY_DIR, exist_ok=True)
     games = load_games()
     todo = []
+    seen_ids = set()
+
+    def add_todo(nid, g, exists_ok=False):
+        if not nid or nid in seen_ids:
+            return
+        seen_ids.add(nid)
+        todo.append((nid, g, exists_ok))
+
     for g in games:
         if str(g.get('date_iso') or '') not in dates:
             continue
@@ -124,13 +167,63 @@ def main():
             continue
         nid = naver_game_id(g)
         if nid:
-            todo.append((nid, g))
+            add_todo(nid, g)
 
-    log('대상 날짜 %s · 경기 %d건' % (','.join(dates), len(todo)))
+    date_count = len(todo)
+
+    # v22.52 — 명시 지정(game/watchlist) + 최근 종료 경기 백필(오프시즌에도 미러를 채운다)
+    extra_ids = []
+    for x in args.game:
+        if str(x).strip():
+            extra_ids.append(str(x).strip())
+    if args.watchlist:
+        wl = args.watchlist if os.path.isabs(args.watchlist) else os.path.join(ROOT, args.watchlist)
+        try:
+            for ln in open(wl, encoding='utf-8').read().splitlines():
+                s = ln.split('#')[0].strip()
+                if s:
+                    extra_ids.append(s)
+        except Exception as e:
+            log('watchlist 읽기 실패: ' + str(e))
+    by_nid = {}
+    for g in games:
+        nid = naver_game_id(g)
+        if nid:
+            by_nid[nid] = g
+    for nid in extra_ids:
+        add_todo(nid, by_nid.get(nid, {}), exists_ok=True)
+
+    if args.recent and args.recent > 0 and date_count == 0:
+        # 종료 경기 중 최신 날짜부터 — 이미 미러가 있는 경기는 건너뛰고 args.recent 개를 채운다
+        # (당일·전날 경기가 있는 시즌 중에는 돌지 않는다 — 저장소 용량 보호)
+        finals = []
+        for g in games:
+            st = str(g.get('status') or '')
+            if '종료' not in st:
+                continue
+            nid = naver_game_id(g)
+            if not nid:
+                continue
+            finals.append((str(g.get('date_iso') or ''), nid, g))
+        finals.sort(key=lambda x: x[0], reverse=True)
+        added = 0
+        for d, nid, g in finals:
+            if added >= args.recent:
+                break
+            if nid in seen_ids:
+                continue
+            if os.path.exists(os.path.join(RELAY_DIR, nid + '.json')):
+                continue
+            add_todo(nid, g, exists_ok=True)
+            added += 1
+
+    log('대상 날짜 %s · 경기 %d건 (백필 포함 총 %d건)' % (','.join(dates), date_count, len(todo)))
     ok = 0
     net_fail = 0
-    for nid, g in todo:
+    for nid, g, exists_ok in todo:
         out = os.path.join(RELAY_DIR, nid + '.json')
+        if exists_ok and not args.force and os.path.exists(out):
+            continue
         if net_fail >= 1:
             log('연결 실패가 확인돼 나머지 경기 건너뜀: ' + nid)
             break
