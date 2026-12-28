@@ -128,12 +128,17 @@ def main():
 
     log('대상 날짜 %s · 경기 %d건' % (','.join(dates), len(todo)))
     ok = 0
+    net_fail = 0
     for nid, g in todo:
         out = os.path.join(RELAY_DIR, nid + '.json')
+        if net_fail >= 1:
+            log('연결 실패가 확인돼 나머지 경기 건너뜀: ' + nid)
+            break
         try:
             res = fetch_game(nid)
         except Exception as e:
             log('실패 %s (%s %s): %s' % (nid, g.get('away', ''), g.get('home', ''), e))
+            net_fail += 1
             continue
         if not res:
             log('응답에 문자중계 없음: ' + nid)
