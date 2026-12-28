@@ -448,7 +448,9 @@ def build_speed_notices(items, roster, budget=4, days=3, recent_notices=None):
                 break
         if not ttype:
             continue
-        if OVERSEAS.search(title) and ttype in ('영입', '이적'):
+        if re.search(r'(마이너|트리플A|더블A|윈터리그|푸에르토리코)', title) or (OVERSEAS.search(title) and '출신' in title):
+            continue            # 해외 마이너/출신 선수 해외 계약은 KBO 자동속보 제외
+        if OVERSEAS.search(title) and ttype in ('영입', '이적', '재계약', 'FA'):
             ttype = '이적'      # 해외 구단 입단·이적은 국내 영입과 구분
         # 연합뉴스·KBO 공식이 아니면 확정 표지(금액·기간·발표·공식)까지 있어야 올린다
         if it.get('route') not in ('yna', 'kbo') and not STRONG_MARK.search(title):
