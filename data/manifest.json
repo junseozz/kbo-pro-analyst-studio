@@ -125,10 +125,23 @@
     "V2217_HIT_SPRAY"
    ],
    "about": "STATIZ 2026 Hits Spray Chart — 1군 타자 299명(수집 88·무안타 35·대기 176) 안타 좌표"
+  },
+  {
+   "id": "futures_ext",
+   "path": "data/futures_ext.json",
+   "js": "data/futures_ext.js",
+   "sha256": "680458c518f89b3b4f848dddddaad9a732e89aafff172fe2b11388eed040808e",
+   "bytes": 1975983,
+   "updated_at": "2026-12-29T15:01:30+09:00",
+   "globals": [
+    "V2257_FUTURES_EXT"
+   ],
+   "about": "2026 퓨처스 실측 스플릿(월·홈/원정·상대·구장·주간/야간·타순·선발/구원·포지션)·경기별 이닝 흐름/승률 변동/교체 타임라인·리그 실측 상수·구장 PF·공식 계산법 세이버(타자/투수 전원)",
+   "js_bytes": 1976027
   }
  ],
  "live_patch": null,
- "total_bytes": 28301599,
+ "total_bytes": 30277582,
  "checked_at": "2026-12-29T14:46:28+09:00",
  "intl_live": {
   "bytes": 979,

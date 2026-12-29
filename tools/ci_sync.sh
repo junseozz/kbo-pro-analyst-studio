@@ -20,6 +20,8 @@ sync_once() {
   # v22.52 — api-gw 연결 상태 점검을 로그에 남기고, 비시즌엔 watchlist·최근 종료 경기를 백필한다.
   "$PY" tools/fetch_relay.py --probe || echo "::warning::relay probe 실패"
   "$PY" tools/fetch_relay.py --watchlist tools/relay_watch.txt --recent 2 || echo "::warning::fetch_relay.py 실패 — 기존 미러 유지"
+  # v22.56 — 퓨처스 실측 스플릿·공식 세이버·리그 상수·구장 PF·경기 흐름 재생성(futures_games/core 변경 시 자동)
+  "$PY" tools/build_futures_ext.py || echo "::warning::build_futures_ext.py 실패 — 기존 futures_ext 유지"
   "$PY" tools/verify_manifest.py --fix
   "$PY" tools/verify_manifest.py   # 남은 불일치가 있으면 여기서 0이 아닌 종료코드가 된다
 }
