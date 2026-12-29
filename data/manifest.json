@@ -80,9 +80,9 @@
    "id": "kbo1_games",
    "path": "data/kbo1_games.json",
    "js": "data/kbo1_games.js",
-   "sha256": "72095a85034d745cb30605457361b1018e50c51a8f40865c62bd7f55a03f7cd6",
-   "bytes": 6680047,
-   "updated_at": "2026-12-18T14:38:20+09:00",
+   "sha256": "ecd8060848f5729737ee7cf3e4b34730195d433a3dbd42dd62ad290217afc23c",
+   "bytes": 6680672,
+   "updated_at": "2026-12-29T12:47:31+09:00",
    "globals": [
     "KBO_DATA.kbo1_games"
    ],
@@ -93,9 +93,9 @@
    "id": "futures_games",
    "path": "data/futures_games.json",
    "js": "data/futures_games.js",
-   "sha256": "5c155a9fccef69fae4dad39967693bec757ec280c779ecf0b1e4a8f52d3c3f75",
-   "bytes": 4540390,
-   "updated_at": "2026-11-21T10:26:41+09:00",
+   "sha256": "76e5e919c05d78de8c5d1bc51ade929009857d35228e9d475d49e0789d65d357",
+   "bytes": 4540394,
+   "updated_at": "2026-12-29T12:47:31+09:00",
    "globals": [
     "KBO_DATA.futures_games"
    ],
@@ -128,7 +128,7 @@
   }
  ],
  "live_patch": null,
- "total_bytes": 28299731,
+ "total_bytes": 28300360,
  "checked_at": "2026-12-29T12:45:37+09:00",
  "intl_live": {
   "bytes": 979,
