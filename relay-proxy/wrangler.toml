@@ -1,0 +1,7 @@
+# KBO 실시간 라이브 중계 CORS 프록시 — Cloudflare Worker
+# 배포:  cd relay-proxy && npx wrangler deploy
+# 확인:  curl https://kbo-relay-proxy.<your-subdomain>.workers.dev/health
+name = "kbo-relay-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
