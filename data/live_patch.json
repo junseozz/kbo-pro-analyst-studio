@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "app_version": "v21.0",
- "updated_at": "2026-12-30T13:15:51+09:00",
+ "updated_at": "2026-12-30T13:31:04+09:00",
  "data_through": "2026-12-22",
  "source": "KBO 공식 기록실·선수 이동 현황, 구단 공식 발표, 연합뉴스",
  "note": "앱(v21.0 이상)이 열릴 때 이 파일을 읽어 아래 항목만 덮어쓴다. 빈 배열은 변경 없음. player_patches 는 pid 단독 매칭(같은 pid가 1군·퓨처스에 있으면 league 로 구분), notices 는 date+player 로 중복을 막는다. 확인된 공식 발표만 적는다.",
@@ -2492,6 +2492,18 @@
  ],
  "notices": [
   {
+   "date": "2026-12-30",
+   "team": "NC",
+   "type": "재계약",
+   "player": "박건우",
+   "detail": "[프로야구] NC, 박건우와 4년 총액 60억원에 비FA 다년계약 · 뉴스핌 2026-12-30 13:26 자동 감지(보도 제목 기준)",
+   "src": "뉴스핌",
+   "tag": "자동속보",
+   "title": "[자동속보] [프로야구] NC, 박건우와 4년 총액 60억원에 비FA 다년계약",
+   "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1wNVRHWW9iTkRhY2N3YkRIaUswVnpuRHBidjBFZV9WV19faUloOGZiRlliU0YyaWhjTmlMcVJnejdGM0RoMEJGck9ZVDhkUjcwUnpVT0h5aHFuVVRT?oc=5",
+   "sig": "kbo-news|박건우|2026-12-30"
+  },
+  {
    "date": "2026-12-29",
    "team": "삼성",
    "type": "재계약",
@@ -2980,17 +2992,6 @@
    "tag": "KBO공시",
    "title": "2027 KBO 개막 팬페스트 개최 대행 사업자 선정 입찰 공고",
    "detail": "KBO 공식 보도자료·공지사항 자동 확인"
-  },
-  {
-   "date": "2026-12-15",
-   "team": "NC",
-   "type": "군보류",
-   "player": "신민우 (포수)",
-   "detail": "KBO 선수 이동 현황 2026-12-15 군보류 공시 — 신민우(NC 포수) · 복무 구분은 KBO 공시에 없음",
-   "src": "KBO 선수 이동 현황",
-   "tag": "KBO공시",
-   "title": "[KBO공시·군보류] 신민우",
-   "sig": "kbo-trade|2026-12-15|군보류"
   }
  ],
  "games": [],
@@ -3971,7 +3972,7 @@
    "src": "KT 위즈·울산 웨일즈 공식 발표 2026-12-21 · 스포츠조선 13:46"
   }
  ],
- "checked_at": "2026-12-30T13:15:51+09:00",
+ "checked_at": "2026-12-30T13:31:04+09:00",
  "KBO1": {
   "62864": {
    "team": "LG",
