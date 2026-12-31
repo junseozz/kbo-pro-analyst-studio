@@ -130,18 +130,18 @@
    "id": "futures_ext",
    "path": "data/futures_ext.json",
    "js": "data/futures_ext.js",
-   "sha256": "db51ead39863780e7b2c7ddd8942e0bacbb784e02836fe8e9e8c2e13c19713c3",
-   "bytes": 1975983,
-   "updated_at": "2026-12-31T14:16:27+09:00",
+   "sha256": "b4789a03230178996b33f98bb553c567ef81d9dee07f5de1e0911e61cafd1d2d",
+   "bytes": 2032710,
+   "updated_at": "2027-01-01T01:47:07+09:00",
    "globals": [
     "V2257_FUTURES_EXT"
    ],
    "about": "2026 퓨처스 실측 스플릿(월·홈/원정·상대·구장·주간/야간·타순·선발/구원·포지션)·경기별 이닝 흐름/승률 변동/교체 타임라인·리그 실측 상수·구장 PF·공식 계산법 세이버(타자/투수 전원)",
-   "js_bytes": 1976027
+   "js_bytes": 2032754
   }
  ],
  "live_patch": null,
- "total_bytes": 30275016,
+ "total_bytes": 30331743,
  "checked_at": "2027-01-01T01:45:35+09:00",
  "intl_live": {
   "bytes": 979,

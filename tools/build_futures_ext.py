@@ -27,6 +27,8 @@ import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
+# 빌드 산출 규칙 개정 번호 — meta.data_fingerprint 에 섞어 규칙 변경 시 앱이 반드시 새 청크를 반영하게 한다.
+BUILD_RULES_REV = 'v22.67-2026-pf-season-team-weighted'
 KST = datetime.timezone(datetime.timedelta(hours=9))
 
 # KBO 공식 퓨처스 기록은 SF·SH를 분리 공시하지 않는다.
@@ -367,6 +369,74 @@ def build():
             return d['pf_eff'], p, bool(d.get('low_sample'))
         return 1.0, p, True
 
+    # ── 2-b. 2026 시즌 실제 출전 팀별 비중 (v22.67) ──────────────────────────
+    #   2026 구장 ½PF 는 '현재 등록팀'이 아니라 그 해 실제 출전 팀 기준.
+    #   · 타자: 라인업+교체 출전 경기 1경기=1, PA 대용 = AB+BB(박스스코어 4사구) → 팀별 [경기, PA]
+    #   · 투수: 등판 경기, 아웃카운트 → 팀별 [경기, 아웃]
+    #   · 시즌 중 이적·상무 입대/전역 등으로 두 팀 이상에서 뛴 선수는 출전 비중 가중 평균.
+    hit_tw = {}   # pid -> {team: [games, pa]}
+    pit_tw = {}   # pid -> {team: [games, outs]}
+    for g in reg:
+        for side, team in (('away', g.get('away')), ('home', g.get('home'))):
+            seen_h = set()
+            for e in (g.get(side + '_lineup') or []) + (g.get(side + '_subs') or []):
+                pid = str(e.get('id') or '')
+                if not pid:
+                    continue
+                w = hit_tw.setdefault(pid, {}).setdefault(team, [0, 0])
+                if pid not in seen_h:
+                    w[0] += 1
+                    seen_h.add(pid)
+                w[1] += int(e.get('ab') or 0) + int(e.get('bb') or 0)
+            for e in (g.get(side + '_pitchers') or []):
+                pid = str(e.get('id') or '')
+                if not pid:
+                    continue
+                w = pit_tw.setdefault(pid, {}).setdefault(team, [0, 0])
+                w[0] += 1
+                w[1] += ip_to_outs(e.get('ip'))
+
+    def season_pf(pid, is_pit, p):
+        """2026 시즌 출전 팀 기준 ½PF — (pf_eff, home_park, low_sample, basis, season_team, park_teams|None)."""
+        wm = (pit_tw if is_pit else hit_tw).get(pid) or {}
+        car2026 = None
+        for c in (p.get('career') or []):
+            if isinstance(c, dict) and int(c.get('year') or 0) == 2026:
+                car2026 = c.get('team') or None
+                break
+        roster = p.get('team') or ''
+        if not wm:
+            t = car2026 or roster
+            pfe, park, low = team_pf_eff(t)
+            return pfe, park, low, ('career-team' if car2026 else 'roster-team'), (t or None), None
+        parts = []
+        for t in sorted(wm.keys()):
+            gms, wgt = wm[t]
+            pfe, park, low = team_pf_eff(t)
+            parts.append({'team': t, 'park': park, 'pf_eff': rnd(pfe, 4), 'g': gms, 'w': wgt, 'low': bool(low)})
+        if len(parts) == 1:
+            a = parts[0]
+            return a['pf_eff'], a['park'], a['low'], 'games', a['team'], None
+        tot_w = sum(a['w'] for a in parts)
+        use = 'w'
+        if tot_w <= 0:
+            tot_w = sum(a['g'] for a in parts)
+            use = 'g'
+        if tot_w <= 0:
+            t = car2026 or roster
+            pfe, park, low = team_pf_eff(t)
+            return pfe, park, low, ('career-team' if car2026 else 'roster-team'), (t or None), None
+        for a in parts:
+            a['wt'] = a[use]
+        parts.sort(key=lambda a: (-a['wt'], a['team']))
+        pf_w = sum(a['pf_eff'] * a['wt'] for a in parts) / float(tot_w)
+        low_any = any(a['low'] for a in parts)
+        for a in parts:
+            a['share'] = rnd(a['wt'] / float(tot_w), 3)
+            del a['w']; del a['wt']; del a['low']
+        main = parts[0]
+        return rnd(pf_w, 4), main['park'], low_any, ('games-weighted' if use == 'w' else 'games-weighted-g'), main['team'], parts
+
     # ── 3. 경기별 집계 (스플릿 · 포지션 · Game Score · 이닝 흐름 · 교체 타임라인) ──
     bat_splits = {}   # pid -> {dim: {bucket: [g,ab,h,r,rbi,hr,bb,so]}}
     pit_splits = {}   # pid -> {dim: {bucket: [g,outs,h,r,er,bb4,so,hr,np]}}
@@ -570,7 +640,8 @@ def build():
     for p in fh:
         pid = str(p.get('pid') or p.get('id') or '')
         team = p.get('team') or ''
-        pf_eff, home_park, low_pf = team_pf_eff(team)
+        # v22.67 — 2026 PF 는 현재 등록팀이 아니라 2026 시즌 실제 출전 팀(비중 가중) 기준
+        pf_eff, home_park, low_pf, pf_basis, season_team, park_teams = season_pf(pid, False, p)
         g_ = int(p.get('g') or 0)
         pa = int(p.get('pa') or 0); ab = int(p.get('ab') or 0); h = int(p.get('h') or 0)
         b2 = int(p.get('2b') or 0); b3 = int(p.get('3b') or 0); hr = int(p.get('hr') or 0)
@@ -626,6 +697,7 @@ def build():
                 'owar': rnd(owar, 2),
                 'primary_pos': primary_pos, 'qual': bool(p.get('qual')), 'park': home_park,
                 'park_pf_eff': rnd(pf_eff, 4), 'park_low_sample': low_pf,
+                'season_team': season_team, 'pf_basis': pf_basis, 'park_teams': park_teams,
             },
             'splits': bat_splits.get(pid, {}),
             'positions': positions.get(pid, {'start': {}, 'sub_in': {}, 'sub_roles': {}}),
@@ -636,7 +708,8 @@ def build():
     for p in fp:
         pid = str(p.get('pid') or p.get('id') or '')
         team = p.get('team') or ''
-        pf_eff, home_park, low_pf = team_pf_eff(team)
+        # v22.67 — 2026 PF 는 현재 등록팀이 아니라 2026 시즌 실제 출전 팀(비중 가중) 기준
+        pf_eff, home_park, low_pf, pf_basis, season_team, park_teams = season_pf(pid, True, p)
         g_ = int(p.get('g') or 0)
         outs = ip_to_outs(p.get('ip'))
         ip = outs / 3.0 if outs else 0.0
@@ -694,6 +767,7 @@ def build():
                 'gs_avg': gs_avg, 'gs_best': gs_best,
                 'qual': bool(p.get('qual')), 'park': home_park,
                 'park_pf_eff': rnd(pf_eff, 4), 'park_low_sample': low_pf,
+                'season_team': season_team, 'pf_basis': pf_basis, 'park_teams': park_teams,
             },
             'splits': pit_splits.get(pid, {}),
             'gs': ({'starts': gs['starts'], 'avg': gs_avg, 'best': gs_best,
@@ -736,6 +810,8 @@ def build():
             fp_src += open(os.path.join(DATA, fn), 'rb').read()
         except OSError:
             pass
+    # v22.67 — 산출 규칙이 바뀌면 입력이 같아도 지문이 달라져야 앱이 새 청크를 반영한다(적용부가 같은 지문을 건너뜀).
+    fp_src += b'|build_rules:' + BUILD_RULES_REV.encode('utf-8')
     data_fp = hashlib.sha256(fp_src).hexdigest()[:16]
     dates = [g.get('date_iso') for g in reg if g.get('date_iso')]
     meta = {
@@ -779,6 +855,7 @@ def build():
             'ERA-·FIP-·WAR류는 퓨처스 수비·상황별 기록 미공시로 공격/투구 중심 근사치이며 공식 발표 수치가 아니다.',
             '박스스코어 투수 bb는 KBO 표기 4사구(BB+HBP)라 스플릿에서는 bb4로 표기한다. 시즌 공식 기록은 BB·HBP가 분리되어 있다.',
             '구장 PF는 정규시즌 종료 599경기(as+hs 총득점 = 공식 리그 총득점 6518점과 정확히 일치) 기준, 홈런 PF는 라인업 597경기 기준이다.',
+            'v22.67 — 2026 시즌 타자 wRC+·OPS+와 투수 ERA-·FIP-·RA9-WAR·FIP-WAR의 구장 ½PF는 현재 등록팀이 아니라 2026 시즌 실제 출전 팀 기준이다. 시즌 중 두 팀 이상에서 뛴 선수는 출전 비중(타자 AB+BB·투수 아웃카운트) 가중 평균(pf_basis=games-weighted, park_teams에 팀별 내역), 한 팀이면 그 팀 홈구장 PF, 경기 기록이 없을 때만 career[2026].team → 등록팀 순으로 대체한다.',
         ],
     }
     out = {'V2257_FUTURES_EXT': {
